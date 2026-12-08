@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shedifykits.com/sitemap.xml

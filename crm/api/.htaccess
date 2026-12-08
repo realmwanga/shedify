@@ -1,0 +1,4 @@
+# Only the API entry points can be called; helper and data files never.
+<FilesMatch "^(_lib|config\.local)\.php$">
+  Require all denied
+</FilesMatch>

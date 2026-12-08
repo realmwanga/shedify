@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shedify CRM</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+
+<div class="login" id="login">
+  <div class="side">
+    <img src="assets/img/logo-white.png" alt="Shedify">
+    <div>
+      <h2>Run the whole shed business from <span class="script">one place.</span></h2>
+      <p style="opacity:.85;max-width:44ch">Quote requests from shedifykits.com, automatic pricing, the shop board, trailer deliveries, customer updates and your monthly tips email.</p>
+    </div>
+    <div style="font-size:.8rem;opacity:.6">Shedify CRM · <span class="ver"></span></div>
+  </div>
+  <div class="form"><div>
+    <div id="login-wait"><p class="muted">Loading…</p></div>
+    <form id="login-form" class="auth-form" style="display:none">
+      <h1 style="font-size:2rem">Sign in</h1>
+      <div><label>Username or email</label><input name="username" autocomplete="username" required autocapitalize="none"></div>
+      <div><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div>
+      <p class="auth-err" role="alert"></p>
+      <button class="btn btn-coral btn-block">Sign in</button>
+      <p class="muted" style="font-size:.82rem">Forgot your password? Ask the person who set up the CRM to reset it for you.</p>
+    </form>
+    <form id="setup-form" class="auth-form" style="display:none">
+      <h1 style="font-size:2rem">Set up the CRM</h1>
+      <p class="muted">First time here. Create the owner login. Only do this once, right after the CRM goes live.</p>
+      <div><label>Your name</label><input name="name" required placeholder="Pete"></div>
+      <div><label>Username or email</label><input name="username" autocomplete="username" required autocapitalize="none" placeholder="pete@shedifykits.com"></div>
+      <div><label>Password (8+ characters)</label><input name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <label style="font-weight:500;display:flex;gap:.6rem;align-items:center"><input type="checkbox" name="sample" style="width:18px;height:18px"> Fill it with sample data so I can try things out</label>
+      <p class="auth-err" role="alert"></p>
+      <button class="btn btn-coral btn-block">Create login and open the CRM</button>
+    </form>
+  </div></div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><img src="assets/img/logo-white.png" alt="Shedify"><span>CRM</span></div>
+    <nav id="nav"></nav>
+    <div class="foot"><a href="https://shedifykits.com" class="site-link" target="_blank">↗ View website</a><a href="#" id="logout">Sign out</a><span class="ver" style="opacity:.5;font-size:.75rem"></span></div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="burger" id="burger" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <input id="search" placeholder="Search leads and customers… (press Enter)">
+      <div class="sp"></div>
+      <span class="save-state" id="save-state"></span>
+      <a class="btn btn-ghost btn-sm site-link" href="https://shedifykits.com" target="_blank">View site</a>
+      <div class="avatar" id="avatar" title=""></div>
+    </div>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+
+<div class="drawer-bg" id="drawer-bg"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<style>.est-table td:last-child{text-align:right}</style>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/vendor/OrbitControls.js"></script>
+<script src="assets/js/vendor/RoomEnvironment.js"></script>
+<script src="assets/js/sheds.js"></script>
+<script src="assets/js/shed3d.js"></script>
+<script src="assets/js/shedcore.js"></script>
+<script src="assets/js/costing.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

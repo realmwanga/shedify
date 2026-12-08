@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Shed Kits · Shedify</title>
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="catalog">
+<div id="site-header"></div>
+
+<div class="page-hero"><div class="container">
+  <div class="crumbs"><a href="index.html">Home</a> / Shed kits</div>
+  <h1 style="font-size:clamp(2rem,4vw,3rem)">Shop shed <span class="script">kits</span></h1>
+  <p class="lead">Every kit is pre-cut, numbered and delivered on a flatbed trailer. Pick one you like, change anything in the designer, and send it to us for your delivered price.</p>
+</div></div>
+
+<div class="container catalog">
+  <aside class="filters" id="filters">
+    <div class="filter-group"><h4>Style</h4><div id="f-style"></div></div>
+    <div class="filter-group"><h4>Size</h4><div id="f-size"></div></div>
+    <div class="filter-group"><h4>Wall colour</h4><div class="color-filter" id="f-color"></div></div>
+    <div class="filter-group"><h4>Door</h4><div id="f-door"></div></div>
+    <div class="filter-group"><h4>Features</h4><div id="f-feat"></div></div>
+    <div class="filter-group" style="border:0"><button class="btn btn-ghost btn-sm btn-block" id="clear">Clear all filters</button></div>
+  </aside>
+
+  <div>
+    <div class="toolbar">
+      <div class="sort-pills" id="sort">
+        <button data-s="pop" class="on">Most popular</button><button data-s="small">Smallest first</button><button data-s="size">Largest first</button>
+      </div>
+      <div style="display:flex;gap:.6rem;align-items:center"><span class="muted" id="count"></span><button class="btn btn-ghost btn-sm filters-toggle" onclick="document.getElementById('filters').classList.toggle('open')">Filters</button></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid-cards" id="grid"></div>
+    <div class="design-band" style="margin-top:3rem;padding:2.2rem">
+      <div><h2 style="font-size:1.8rem">Don't see the one you want?</h2><p class="muted">Design your own: any style, any size, your colours. See it in 3D, then send it for a quote.</p></div>
+      <div style="text-align:right"><a class="btn btn-coral" href="design.html">Open the shed designer →</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/vendor/OrbitControls.js"></script>
+<script src="assets/js/vendor/RoomEnvironment.js"></script>
+<script src="assets/js/sheds.js"></script>
+<script src="assets/js/shed3d.js"></script>
+<script src="assets/js/shedcore.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const models = JPF.MODELS;
+  const sizeCat = m => m.sqft <= 80 ? 'Small (up to 8×10)' : m.sqft <= 140 ? 'Medium (up to 10×14)' : 'Large (12×16 and up)';
+  const feats = {
+    'Father & Son Weekend': m => m.tags.includes('Father & Son Weekend'),
+    'Windows': m => m.sideWindows > 0 || m.frontWindows,
+    'Storage loft': m => !!m.loft,
+    'Ramp included': m => !!m.ramp,
+    'Workbench': m => !!m.workbench,
+    'Metal roof': m => JPF.COLORS.roof.find(r => r.id === m.roof).metal
+  };
+  const params = new URLSearchParams(location.search);
+  const state = { styles: new Set(params.get('style') ? [params.get('style')] : []), sizes: new Set(), colors: new Set(), doors: new Set(), feats: new Set(params.get('tag') === 'Father' ? ['Father & Son Weekend'] : []), sort: 'pop' };
+
+  const count = (fn) => models.filter(fn).length;
+  const opt = (group, val, label, n) => `<label class="fopt"><input type="checkbox" data-g="${group}" value="${val}" ${state[group].has(val) ? 'checked' : ''}> ${label} <span class="count">(${n})</span></label>`;
+  function buildFilters() {
+    document.getElementById('f-style').innerHTML = Object.entries(JPF.STYLES).map(([k, s]) => opt('styles', k, s.name, count(m => m.style === k))).join('');
+    document.getElementById('f-size').innerHTML = ['Small (up to 8×10)', 'Medium (up to 10×14)', 'Large (12×16 and up)'].map(s => opt('sizes', s, s, count(m => sizeCat(m) === s))).join('');
+    document.getElementById('f-door').innerHTML = Object.entries(JPF.DOOR_NAMES).map(([k, n]) => opt('doors', k, n, count(m => m.door === k))).join('');
+    document.getElementById('f-feat').innerHTML = Object.keys(feats).map(k => opt('feats', k, k, count(feats[k]))).join('');
+    const usedWalls = [...new Set(models.map(m => m.wall))];
+    document.getElementById('f-color').innerHTML = usedWalls.map(w => `<button title="${JPF.colorName('walls', w)}" data-c="${w}" class="${state.colors.has(w) ? 'on' : ''}" style="background:${JPF.colorHex('walls', w)}"></button>`).join('');
+  }
+  function render() {
+    let list = models.filter(m =>
+      (!state.styles.size || state.styles.has(m.style)) &&
+      (!state.sizes.size || state.sizes.has(sizeCat(m))) &&
+      (!state.colors.size || state.colors.has(m.wall)) &&
+      (!state.doors.size || state.doors.has(m.door)) &&
+      [...state.feats].every(f => feats[f](m)));
+    const pop = ['prairie', 'redriver', 'homestead', 'birchwood', 'lakeside', 'tradesman'];
+    const rank = m => { const i = pop.indexOf(m.id); return i < 0 ? 99 : i; };
+    list.sort({ pop: (a, b) => rank(a) - rank(b), small: (a, b) => a.sqft - b.sqft, size: (a, b) => b.sqft - a.sqft }[state.sort]);
+    document.getElementById('grid').innerHTML = list.length ? list.map(productCard).join('') : `<div class="empty" style="grid-column:1/-1"><h3>No kits match those filters</h3><p>Try removing a filter, or <a href="design.html">design your own</a>.</p></div>`;
+    document.getElementById('count').textContent = `${list.length} of ${models.length} kits`;
+    const chips = [];
+    state.styles.forEach(v => chips.push(['styles', v, JPF.STYLES[v].name]));
+    state.sizes.forEach(v => chips.push(['sizes', v, v.split(' (')[0]]));
+    state.colors.forEach(v => chips.push(['colors', v, JPF.colorName('walls', v)]));
+    state.doors.forEach(v => chips.push(['doors', v, JPF.DOOR_NAMES[v]]));
+    state.feats.forEach(v => chips.push(['feats', v, v]));
+    document.getElementById('chips').innerHTML = chips.map(([g, v, l]) => `<button class="chip" data-g="${g}" data-v="${v}">${l} ✕</button>`).join('');
+  }
+  document.getElementById('filters').addEventListener('change', e => {
+    const g = e.target.dataset.g;
+    if (g) { e.target.checked ? state[g].add(e.target.value) : state[g].delete(e.target.value); }
+    render();
+  });
+  document.getElementById('f-color').addEventListener('click', e => { const c = e.target.dataset.c; if (!c) return; state.colors.has(c) ? state.colors.delete(c) : state.colors.add(c); e.target.classList.toggle('on'); render(); });
+  document.getElementById('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state[b.dataset.g].delete(b.dataset.v);
+    buildFilters(); render();
+  });
+  document.getElementById('sort').addEventListener('click', e => { if (!e.target.dataset.s) return; state.sort = e.target.dataset.s; document.querySelectorAll('#sort button').forEach(b => b.classList.toggle('on', b === e.target)); render(); });
+  document.getElementById('clear').addEventListener('click', () => { ['styles', 'sizes', 'colors', 'doors', 'feats'].forEach(k => state[k].clear()); buildFilters(); render(); });
+  buildFilters(); render();
+  if (params.get('open')) openProduct(params.get('open'));
+})();
+</script>
+</body>
+</html>

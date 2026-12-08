@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Your Own Shed · Shedify</title>
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>.announce{display:none}</style>
+</head>
+<body data-page="design">
+<div id="site-header"></div>
+
+<div class="config">
+  <div class="stage">
+    <div class="stage-top">
+      <div class="seg" id="view"><button data-v="3d" class="on">3D view</button><button data-v="plan">Floor plan</button></div>
+      <div class="seg"><button id="share">Copy link</button><button id="save">Save</button></div>
+    </div>
+    <div class="stage-art" id="art"></div>
+    <div class="stage-foot" id="pills"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h1 id="title">Custom shed</h1>
+      <p class="muted head-note">Design it your way, then send it to us. Peter replies with your delivered price within one business day.</p>
+      <div class="actions"><button class="btn btn-coral" id="submit" style="flex:1">Request a quote</button><button class="btn btn-wa" id="wa"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l1.5 4.5-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/></svg> WhatsApp</button></div>
+    </div>
+
+    <div class="acc open" data-k="style"><button>Style <span class="val" id="v-style"></span></button><div class="acc-body">
+      <p class="muted" style="font-size:.88rem">Pick a style. Want something different? Tell us in the notes when you send it and Peter will work with you.</p>
+      <div class="opt-grid" id="o-style"></div>
+    </div></div>
+
+    <div class="acc" data-k="size"><button>Size <span class="val" id="v-size"></span></button><div class="acc-body">
+      <div class="sub-label">Width (door end)</div><div class="size-grid" id="o-width"></div>
+      <div class="sub-label">Length</div><div class="size-grid" id="o-depth"></div>
+      <p class="note">Every size fits on one standard flatbed trailer. Kits over 12×16 ride on our 24 ft trailer.</p>
+    </div></div>
+
+    <div class="acc" data-k="doors"><button>Doors &amp; windows <span class="val" id="v-doors"></span></button><div class="acc-body">
+      <div class="sub-label">Main door</div><div class="opt-grid" id="o-door"></div>
+      <div class="sub-label">Windows</div>
+      <div class="toggle-row"><div>Side windows<div class="p" id="sw-note">On the right-hand wall</div></div><div class="stepper"><button data-step="-1">–</button><span id="sw">0</span><button data-step="1">+</button></div></div>
+      <div class="toggle-row"><div>Window pair beside the door<div class="p" id="fw-note">One on each side of the door</div></div><label class="switch"><input type="checkbox" data-t="frontWindows"><span></span></label></div>
+      <div class="toggle-row"><div>Decorative shutters<div class="p" id="sh-note">Painted to suit your colours</div></div><label class="switch"><input type="checkbox" data-t="shutters"><span></span></label></div>
+    </div></div>
+
+    <div class="acc" data-k="colors"><button>Colours <span class="val" id="v-colors"></span></button><div class="acc-body">
+      <div class="sub-label">Walls: <span id="n-wall" style="text-transform:none;color:var(--navy)"></span></div><div class="color-row" id="c-walls"></div>
+      <div class="sub-label">Trim &amp; doors: <span id="n-trim" style="text-transform:none;color:var(--navy)"></span></div><div class="color-row" id="c-trim"></div>
+      <div class="sub-label">Roof: <span id="n-roof" style="text-transform:none;color:var(--navy)"></span></div><div class="color-row" id="c-roof"></div>
+      <div class="toggle-row"><div>Factory-painted siding<div class="p">Otherwise siding comes primed, ready for you to paint</div></div><label class="switch"><input type="checkbox" data-t="factoryPaint"><span></span></label></div>
+    </div></div>
+
+    <div class="acc" data-k="extras"><button>Interior &amp; extras <span class="val" id="v-extras"></span></button><div class="acc-body">
+      <div class="toggle-row"><div>Heavy-duty ramp<div class="p">For mowers &amp; ATVs</div></div><label class="switch"><input type="checkbox" data-t="ramp"><span></span></label></div>
+      <div class="toggle-row"><div>Storage loft<div class="p">Overhead storage across the back third</div></div><label class="switch"><input type="checkbox" data-t="loft"><span></span></label></div>
+      <div class="toggle-row"><div>Shelving package<div class="p">Two walls of sturdy shelves</div></div><label class="switch"><input type="checkbox" data-t="shelving"><span></span></label></div>
+      <div class="toggle-row"><div>Built-in workbench<div class="p">8 ft bench under the side windows</div></div><label class="switch"><input type="checkbox" data-t="workbench"><span></span></label></div>
+      <div class="toggle-row"><div>3/4" tongue &amp; groove floor<div class="p">Stiffer floor for heavy gear</div></div><label class="switch"><input type="checkbox" data-t="floorUpgrade"><span></span></label></div>
+    </div></div>
+
+    <div class="acc" data-k="delivery"><button>Delivery &amp; build <span class="val" id="v-delivery"></span></button><div class="acc-body">
+      <div id="tiers"></div>
+      <div class="sub-label">Where is it going?</div>
+      <div><label class="sr">Your town</label><input id="town" class="inp" placeholder="Your town, e.g. Steinbach"></div>
+      <p class="note">We deliver across southern Manitoba. Your quote will include delivery to your yard.</p>
+    </div></div>
+
+    <div class="acc open" data-k="est"><button>Your design</button><div class="acc-body">
+      <dl class="sum-list" id="sum"></dl>
+      <div class="send-box">
+        <b>Ready? Send it to us for your price.</b>
+        <button class="btn btn-coral btn-block" id="submit2">Request a quote</button>
+        <button class="btn btn-wa btn-block" id="wa2">Send on WhatsApp</button>
+        <div class="send-links"><button id="pic">Download picture</button><button id="share2">Copy link</button></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/vendor/OrbitControls.js"></script>
+<script src="assets/js/vendor/RoomEnvironment.js"></script>
+<script src="assets/js/sheds.js"></script>
+<script src="assets/js/shed3d.js"></script>
+<script src="assets/js/shedcore.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const base = JPF.MODELS.find(m => m.id === params.get('model'));
+  const S = Object.assign({ style: 'gable', width: 10, depth: 12, wall: 'navy', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 2, frontWindows: false, shutters: false, ramp: false, loft: false, shelving: false, workbench: false, floorUpgrade: false, factoryPaint: false, tier: 'delivered', km: 0, town: '' }, base ? JSON.parse(JSON.stringify(base)) : {});
+  ['style', 'wall', 'trim', 'roof', 'door', 'tier'].forEach(k => { if (params.get(k)) S[k] = params.get(k); });
+  ['width', 'depth', 'sideWindows'].forEach(k => { if (params.get(k)) S[k] = +params.get(k); });
+  ['frontWindows', 'shutters', 'ramp', 'loft', 'shelving', 'workbench', 'floorUpgrade', 'factoryPaint'].forEach(k => { if (params.get(k)) S[k] = params.get(k) === '1'; });
+  let view = '3d';
+
+  const valid = {
+    width: w => !(w === 6 && !['gable', 'modern'].includes(S.style)) && !(S.style === 'workshop' && w < 10),
+    depth: d => !(S.width === 6 && d > 10) && !(S.style === 'workshop' && d < 12),
+    door: d => !(d === 'garage' && S.width < 10) && !(d === 'barn' && S.width < 8)
+  };
+  function fix() {
+    if (!valid.width(S.width)) S.width = JPF.SIZES.widths.find(valid.width);
+    if (!valid.depth(S.depth)) S.depth = JPF.SIZES.depths.find(valid.depth);
+    if (!valid.door(S.door)) S.door = 'double';
+    const L = fit();
+    if (!L.frontFits) S.frontWindows = false;
+    S.sideWindows = Math.max(0, Math.min(S.sideWindows, L.maxSide));
+  }
+  // what fits on this shed, from the same rules the 3D model uses (nothing ever overlaps)
+  const fit = () => window.JPF3D && JPF3D.layout ? JPF3D.layout(S) : { maxSide: Math.floor(S.depth / 4), frontFits: S.door !== 'garage' };
+
+  function planSVG() {
+    const s = 26, W = S.width * s, D = S.depth * s, pad = 50;
+    let g = '';
+    for (let x = 0; x <= S.width; x++) g += `<line x1="${x * s}" y1="0" x2="${x * s}" y2="${D}" stroke="#EEEAE3" stroke-width="1"/>`;
+    for (let y = 0; y <= S.depth; y++) g += `<line x1="0" y1="${y * s}" x2="${W}" y2="${y * s}" stroke="#EEEAE3" stroke-width="1"/>`;
+    const dw = ({ single: 3, double: 5, barn: 5.5, garage: Math.min(9, S.width - 3) })[S.door] * s;
+    let win = '';
+    const n = S.sideWindows;
+    for (let i = 0; i < n; i++) { const y = D * (i + 1) / (n + 1); win += `<rect x="${W - 4}" y="${y - s}" width="8" height="${2 * s}" fill="#A9BCCB"/>`; }
+    if (S.frontWindows) { const sp = (W - dw) / 4; win += `<rect x="${sp - s}" y="${D - 4}" width="${2 * s}" height="8" fill="#A9BCCB"/><rect x="${W - sp - s}" y="${D - 4}" width="${2 * s}" height="8" fill="#A9BCCB"/>`; }
+    const loft = S.loft ? `<rect x="0" y="0" width="${W}" height="${D * 0.35}" fill="#2F3352" opacity=".08"/><text x="${W / 2}" y="${D * 0.18}" text-anchor="middle" font-size="13" fill="#2F3352" font-family="Inter">Loft overhead</text>` : '';
+    const bench = S.workbench ? `<rect x="6" y="8" width="${Math.min(W - 12, 8 * s)}" height="${0.9 * s * 2}" fill="#C2AE8E"/><text x="12" y="${8 + s * 1.2}" font-size="12" fill="#fff" font-family="Inter" font-weight="700">Workbench</text>` : '';
+    const shelf = S.shelving ? `<rect x="6" y="${D * 0.4}" width="${0.6 * s * 2}" height="${D * 0.45}" fill="#A6927A"/>` : '';
+    return `<svg viewBox="${-pad} ${-pad} ${W + pad * 2} ${D + pad * 2 + (S.ramp ? 3 * s : 0)}" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(36,39,63,.10)">
+      <rect x="-10" y="-10" width="${W + 20}" height="${D + 20}" fill="#2F3352"/>
+      <rect x="0" y="0" width="${W}" height="${D}" fill="#FAF9F6"/>${g}${loft}${bench}${shelf}
+      <rect x="${W / 2 - dw / 2}" y="${D - 2}" width="${dw}" height="14" fill="#FAF9F6"/>
+      ${S.door === 'garage' ? `<rect x="${W / 2 - dw / 2}" y="${D - s * 0.6}" width="${dw}" height="${s * 0.5}" fill="none" stroke="#9A6B57" stroke-width="2" stroke-dasharray="6 4"/><text x="${W / 2}" y="${D - s * 0.9}" text-anchor="middle" font-size="12" fill="#9A6B57" font-family="Inter">roll-up door</text>` : `<path d="M${W / 2 - dw / 2} ${D + 4} a ${dw / (S.door === 'single' ? 1 : 2)} ${dw / (S.door === 'single' ? 1 : 2)} 0 0 1 ${dw / (S.door === 'single' ? 1 : 2)} ${-dw / (S.door === 'single' ? 1 : 2)}" fill="none" stroke="#9A6B57" stroke-width="2"/>${S.door === 'single' ? '' : `<path d="M${W / 2 + dw / 2} ${D + 4} a ${dw / 2} ${dw / 2} 0 0 0 ${-dw / 2} ${-dw / 2}" fill="none" stroke="#9A6B57" stroke-width="2"/>`}`}
+      ${win}
+      ${S.ramp ? `<rect x="${W / 2 - dw / 2}" y="${D + 12}" width="${dw}" height="${3 * s}" fill="#C2AE8E" opacity=".7"/><text x="${W / 2}" y="${D + 12 + 1.7 * s}" text-anchor="middle" font-size="12" fill="#5E4B3A" font-family="Inter">Ramp</text>` : ''}
+      <text x="${W / 2}" y="-22" text-anchor="middle" font-size="15" font-weight="700" fill="#2F3352" font-family="Inter">${S.width}′ wide</text>
+      <text x="${W + 24}" y="${D / 2}" text-anchor="middle" font-size="15" font-weight="700" fill="#2F3352" font-family="Inter" transform="rotate(90 ${W + 24} ${D / 2})">${S.depth}′ long</text>
+      <text x="${W / 2}" y="${D / 2 + 5}" text-anchor="middle" font-size="22" font-weight="800" fill="#2F3352" opacity=".25" font-family="Inter">${S.width * S.depth} sq ft</text>
+    </svg>`;
+  }
+
+  function renderOptions() {
+    const L = fit();
+    document.getElementById('sw-note').textContent = L.maxSide ? `On the right-hand wall · up to ${L.maxSide} on this size${S.shutters ? ' with shutters' : ''}` : 'No room for side windows on this size';
+    document.getElementById('fw-note').textContent = L.frontFits ? 'One on each side of the door' : S.door === 'garage' ? 'Not available with a roll-up door' : 'Not enough room beside this door. Try a wider shed or a smaller door.';
+    document.getElementById('o-style').innerHTML = Object.entries(JPF.STYLES).map(([k, st]) => `<button class="opt ${S.style === k ? 'on' : ''}" data-style="${k}">${JPF.drawShed({ style: k, width: 10, depth: 12, wall: S.wall, trim: S.trim, roof: S.roof, door: k === 'workshop' ? 'garage' : k === 'barn' ? 'barn' : 'double', sideWindows: 1, scene: 'none', frontWindows: k === 'cottage', shutters: k === 'cottage', img: { w: 360, h: 270 } })}${st.name}</button>`).join('');
+    document.getElementById('o-width').innerHTML = JPF.SIZES.widths.map(w => `<button class="opt ${S.width === w ? 'on' : ''}" data-width="${w}" ${valid.width(w) ? '' : 'disabled'}>${w}′</button>`).join('');
+    document.getElementById('o-depth').innerHTML = JPF.SIZES.depths.map(d => `<button class="opt ${S.depth === d ? 'on' : ''}" data-depth="${d}" ${valid.depth(d) ? '' : 'disabled'}>${d}′</button>`).join('');
+    document.getElementById('o-door').innerHTML = Object.entries(JPF.DOOR_NAMES).map(([k, n]) => `<button class="opt ${S.door === k ? 'on' : ''}" data-door="${k}" ${valid.door(k) ? '' : 'disabled style="opacity:.35"'}>${JPF.drawShed({ style: 'gable', width: 10, depth: 8, wall: S.wall, trim: S.trim, roof: S.roof, door: k, sideWindows: 0, scene: 'none', img: { w: 360, h: 270, az: 0.35 } })}${n.replace(' (Z-brace)', '')}</button>`).join('');
+    const sw = (g, sel) => JPF.COLORS[g].map(c => `<button title="${c.name}" data-${g}="${c.id}" class="${sel === c.id ? 'on' : ''}" style="background:${c.hex}"></button>`).join('');
+    document.getElementById('c-walls').innerHTML = sw('walls', S.wall);
+    document.getElementById('c-trim').innerHTML = sw('trim', S.trim);
+    document.getElementById('c-roof').innerHTML = sw('roof', S.roof);
+    document.getElementById('tiers').innerHTML = [
+      ['kit', 'Kit only', 'Pick up the bundle from our shop with your own trailer.'],
+      ['delivered', 'Kit + trailer delivery', 'We deliver and unload on your site. You build it.'],
+      ['assembled', 'Delivered + handyman assembly', 'A trusted local handyman builds it for you.']
+    ].map(([k, n, d]) => `<label class="tier ${S.tier === k ? 'on' : ''}"><input type="radio" name="tier" value="${k}" ${S.tier === k ? 'checked' : ''}><b>${n}</b><small>${d}</small></label>`).join('');
+    document.querySelectorAll('[data-t]').forEach(i => { i.checked = !!S[i.dataset.t]; i.disabled = i.dataset.t === 'frontWindows' && !L.frontFits; });
+    document.getElementById('sw').textContent = S.sideWindows;
+  }
+
+  /* 3D stage: drag to rotate, preset views, zoom, auto-spin */
+  let viewer = null, curView = 'corner';
+  const art = document.getElementById('art');
+  const has3D = window.JPF3D && JPF3D.supported;
+  function drawArt() {
+    const cfg = Object.assign({}, S, { scene: 'none' });
+    if (view === 'plan' || !has3D) {
+      if (viewer) { viewer.dispose(); viewer = null; }
+      art.classList.add('plan');
+      art.innerHTML = view === 'plan' ? planSVG() : JPF.drawShedSVG(cfg);
+      return;
+    }
+    art.classList.remove('plan');
+    if (viewer) { viewer.set(cfg); return; }
+    const presets = [['front', 'Front'], ['corner', '¾'], ['right', 'Side'], ['back', 'Back'], ['top', 'Top']];
+    art.innerHTML = `<div class="viewer-wrap" id="vw"></div>
+      <div class="seg view-presets" id="presets">${presets.map(([k, n]) => `<button data-view="${k}" class="${k === curView ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="view-tools"><button data-z="0.85" title="Zoom in" aria-label="Zoom in">${ICON('plus', 18)}</button><button data-z="1.18" title="Zoom out" aria-label="Zoom out">${ICON('minus', 18)}</button><button data-spin title="Spin" aria-label="Spin the shed">${ICON('rotate', 18)}</button></div>
+      <div class="drag-hint" id="dh" style="bottom:auto;top:12px">${ICON('rotate', 15)}Drag to turn · scroll or pinch to zoom</div>`;
+    viewer = JPF3D.viewer(document.getElementById('vw'), cfg, { az: 0.62, el: 0.26, zoom: 1 });
+    document.getElementById('vw').addEventListener('userrotate', () => { const h = document.getElementById('dh'); if (h) h.style.opacity = 0; setPreset(null); art.querySelector('[data-spin]').classList.remove('on'); });
+  }
+  function setPreset(k) { curView = k; art.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === k)); }
+  art.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !viewer) return;
+    if (b.dataset.view) { viewer.setView(b.dataset.view); setPreset(b.dataset.view); art.querySelector('[data-spin]').classList.remove('on'); }
+    else if (b.dataset.z) viewer.zoom(+b.dataset.z);
+    else if ('spin' in b.dataset) { const on = !viewer.autoRotate; viewer.setAutoRotate(on); b.classList.toggle('on', on); if (on) setPreset(null); }
+  });
+
+  function render() {
+    fix();
+    const sqft = S.width * S.depth;
+    const st = JPF.STYLES[S.style];
+    drawArt();
+    document.getElementById('title').textContent = `${base && base.style === S.style ? base.name : 'Custom ' + st.name} (${S.width}×${S.depth})`;
+    document.getElementById('v-style').textContent = st.name;
+    document.getElementById('v-size').textContent = `${S.width}′ × ${S.depth}′`;
+    document.getElementById('v-doors').textContent = `${JPF.DOOR_NAMES[S.door].split(' (')[0]}, ${JPF.measure(S).windows} windows`;
+    document.getElementById('v-colors').textContent = JPF.colorName('walls', S.wall);
+    const ex = ['ramp', 'loft', 'shelving', 'workbench', 'floorUpgrade'].filter(k => S[k]).length;
+    document.getElementById('v-extras').textContent = ex ? `${ex} added` : 'None';
+    document.getElementById('v-delivery').textContent = { kit: 'Pick up', delivered: 'Delivered', assembled: 'Delivered + built' }[S.tier];
+    document.getElementById('n-wall').textContent = JPF.colorName('walls', S.wall);
+    document.getElementById('n-trim').textContent = JPF.colorName('trim', S.trim);
+    document.getElementById('n-roof').textContent = JPF.colorName('roof', S.roof);
+    document.getElementById('sum').innerHTML = JPF.describe(S).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    const build = sqft <= 100 ? '~1 weekend to build' : sqft <= 160 ? '~2 weekends to build' : '2–3 weekends to build';
+    document.getElementById('pills').innerHTML = `<span class="pill">${S.width}′×${S.depth}′ · ${sqft} sq ft</span><span class="pill">${ICON('truck', 16)} Fits one ${sqft > 192 ? '24' : '20'} ft flatbed</span><span class="pill">${ICON('users', 16)} ${build}</span>`;
+    renderOptions();
+  }
+
+  document.querySelector('.panel').addEventListener('click', e => {
+    const acc = e.target.closest('.acc > button'); if (acc) { acc.parentElement.classList.toggle('open'); return; }
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.style) { S.style = d.style; if (d.style === 'workshop') S.door = 'garage'; else if (S.door === 'garage') S.door = 'double'; if (d.style === 'cottage') { S.frontWindows = true; S.shutters = true; } if (d.style === 'barn') S.door = 'barn'; }
+    else if (d.width) S.width = +d.width;
+    else if (d.depth) S.depth = +d.depth;
+    else if (d.door) S.door = d.door;
+    else if (d.walls) S.wall = d.walls;
+    else if (d.trim) S.trim = d.trim;
+    else if (d.roof) S.roof = d.roof;
+    else if (d.step) S.sideWindows = Math.max(0, Math.min(fit().maxSide, S.sideWindows + +d.step));
+    else return;
+    render();
+  });
+  document.querySelector('.panel').addEventListener('change', e => {
+    if (e.target.dataset.t) S[e.target.dataset.t] = e.target.checked;
+    if (e.target.name === 'tier') S.tier = e.target.value;
+    if (e.target.id === 'town') S.town = e.target.value.trim();
+    render();
+  });
+  if (params.get('town')) S.town = params.get('town');
+  document.getElementById('town').value = S.town || '';
+  document.getElementById('view').addEventListener('click', e => { if (!e.target.dataset.v) return; view = e.target.dataset.v; document.querySelectorAll('#view button').forEach(x => x.classList.toggle('on', x === e.target)); render(); });
+  const link = () => { const q = new URLSearchParams(); Object.entries(S).forEach(([k, v]) => { if (['style', 'width', 'depth', 'wall', 'trim', 'roof', 'door', 'sideWindows', 'tier', 'town'].includes(k)) q.set(k, v); else if (v === true) q.set(k, 1); }); return location.href.split('?')[0] + '?' + q; };
+  document.getElementById('share').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(link()); toast('Link to this design copied. Send it to family!'); });
+  document.getElementById('save').addEventListener('click', () => { try { const k = 'shedify_saved'; const a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(link()); localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} toast('Design saved on this device.'); });
+  const design = () => Object.assign({}, S, base && base.style === S.style ? { model: base.name } : {});
+  document.getElementById('submit').addEventListener('click', () => openQuote(null, design()));
+  document.getElementById('submit2').addEventListener('click', () => openQuote(null, design()));
+  document.getElementById('wa').addEventListener('click', () => openWhatsApp(design()));
+  document.getElementById('wa2').addEventListener('click', () => openWhatsApp(design()));
+  document.getElementById('pic').addEventListener('click', () => downloadDesign(design()));
+  document.getElementById('share2').addEventListener('click', () => document.getElementById('share').click());
+  render();
+})();
+</script>
+</body>
+</html>

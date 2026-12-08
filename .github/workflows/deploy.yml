@@ -1,0 +1,65 @@
+# Puts the website and the CRM live every time something is merged into "main".
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER        e.g. ftp.shedifykits.com
+#   SITE_FTP_USER     FTP account whose folder is the shedifykits.com folder
+#   SITE_FTP_PASSWORD
+#   CRM_FTP_USER      FTP account whose folder is the crm.shedifykits.com folder
+#   CRM_FTP_PASSWORD
+# Optional repository variable FTP_PROTOCOL: "ftps" (default) or "ftp" if your host has no FTPS.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Stamp the version number
+        run: |
+          V=$(tr -d ' \r\n' < VERSION)
+          S=$(git rev-parse --short HEAD)
+          D=$(date -u +%Y-%m-%d)
+          for d in website crm; do
+            printf '{"version":"%s","commit":"%s","date":"%s"}\n' "$V" "$S" "$D" > "$d/version.json"
+          done
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Upload the website (shedifykits.com)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.SITE_FTP_USER }}
+          password: ${{ secrets.SITE_FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./website/
+          server-dir: ./
+
+      - name: Upload the CRM (crm.shedifykits.com)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.CRM_FTP_USER }}
+          password: ${{ secrets.CRM_FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./crm/
+          server-dir: ./
+
+      - name: Label this version (v1.2.3) so it can be found later
+        run: |
+          if ! git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            git tag "v$VERSION" && git push origin "v$VERSION"
+          fi

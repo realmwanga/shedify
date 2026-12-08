@@ -1,0 +1,37 @@
+# Shedify
+
+Two sites in one repository:
+
+| Folder | Goes live at | What it is |
+|---|---|---|
+| `website/` | https://shedifykits.com | Public site for customers: catalog, 3D designer, quote requests, WhatsApp. Never contains prices, costs or owner links. |
+| `crm/` | https://crm.shedifykits.com | Pete's CRM behind a login: leads, automatic quotes from the materials list, customers, production, deliveries, newsletter, settings. |
+
+## How updates go live
+Merging into `main` runs `.github/workflows/deploy.yml`, which uploads both folders to the cPanel host over FTPS
+and stamps `version.json` with the number in `VERSION`. Each version also gets a tag (`v1.0.0`, …).
+
+To release a change: edit files, bump `VERSION`, add a line to `CHANGELOG.md`, merge.
+To go back to an earlier version: GitHub → Actions → open the run of that version → "Re-run all jobs".
+
+## How the two sites talk
+- The website posts quote requests, WhatsApp leads and newsletter sign-ups to `crm/api/submit.php`
+  (allowed origins are set in `crm/api/_lib.php`). They wait in an inbox until the CRM is opened.
+- The website reads the public contact details (WhatsApp, phone, email, area) from `crm/api/public.php`.
+  Fallback values are in `website/assets/js/config.js`, which also holds the CRM address.
+- The CRM loads and saves everything through `crm/api/state.php` after signing in (`crm/api/auth.php`).
+
+## Where the data lives
+On the server, in a `shedify-data` folder next to the CRM folder (outside the web), created automatically.
+Daily backups for 30 days are in `shedify-data/backups`. Every file is wrapped so it can't be read over the web.
+If everyone is locked out, delete `shedify-data/users.php` in cPanel File Manager and open the CRM to create a new owner login. Leads and settings are kept.
+
+## Shared code
+`assets/js/sheds.js`, `shed3d.js`, `shedcore.js`, `icons.js` and `vendor/` exist in both folders.
+When you change one, copy it to the other. The website copy of `sheds.js` has the pricing section removed;
+pricing and costing (`costing.js`) live only in the CRM.
+
+## Try it on your computer
+    cd crm && SHEDIFY_DEV=1 SHEDIFY_DATA=/tmp/shedify-data php -S 127.0.0.1:8091
+    cd website && python3 -m http.server 8092
+Then set `CRM_URL` in `website/assets/js/config.js` to `http://127.0.0.1:8091` (don't commit that).

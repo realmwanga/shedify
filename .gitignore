@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.zip
+crm/api/config.local.php
+crm/data/
+shedify-data/
