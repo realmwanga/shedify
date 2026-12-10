@@ -2,6 +2,16 @@
 
 Each version that goes live is listed here, newest first. The number is in the `VERSION` file.
 
+## 1.2.0 (December 2026)
+- Home page: the four reasons to choose Shedify are now big, clean tiles (in the style of Apple's website). Each whole tile is one click, with no underlined text. The spring 2027 slots get a full-width tile.
+- Quote form cut to four fields: name and phone (required), email (optional), and what you're looking for. The newsletter and other questions are gone from the form.
+- CRM, Materials & costing redesigned for Pete:
+  - A "price check" panel shows the customer price, your profit and a colour bar of where the money goes, for any test shed.
+  - Materials are grouped (floor, walls, roof, doors and windows, add-ons, every kit) and read in plain English, like "1 sheet for every 32 sq ft of wall".
+  - Type a new price straight into the list. Click a material to edit everything else in a side panel, with a live preview of what it costs on the test shed.
+  - Search, filter by supplier, and "Update prices by %" when a supplier changes prices.
+  - Delete and reset now ask first.
+
 ## 1.1.0 (December 2026)
 - Simpler home page built around the 3D designer, with the four reasons to choose Shedify: design it yourself, about 15% less than big brands (up to $1,000 more saved by building it yourself), made by Peter, and building it together.
 - New standalone pages: How you save, Meet Peter, Build it together, Questions, and a friendly "page not found".
