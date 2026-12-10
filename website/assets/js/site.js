@@ -114,18 +114,13 @@
       <p class="muted">${opts.spring ? 'Slots are limited and go first come, first served. Send your details and' : 'Send us your shed and'} we'll reply within one business day with your price, delivered to your yard, and a delivery date. No payment needed now.</p>
       ${d ? '' : `<p style="font-size:.92rem;margin:.4rem 0 0">Have a shed in mind? <a href="design.html">Design it first</a> and the price comes back exact.</p>`}
       ${d ? summaryHTML(d) : ''}
-      <form id="quote-form" class="form-grid" style="margin-top:1rem">
-        <div><label>Your name</label><input name="name" required placeholder="First and last name"></div>
-        <div><label>Mobile / WhatsApp</label><input name="phone" inputmode="tel" placeholder="(204) 555-…"></div>
-        <div><label>Email</label><input name="email" type="email" required placeholder="you@example.com"></div>
-        <div><label>Town / delivery address</label><input name="town" required value="${esc(d && d.town || '')}" placeholder="e.g. Steinbach, MB"></div>
-        ${d ? '' : `<div class="full"><label>What are you looking for?</label><input name="interest" placeholder="Style, size, or what you'll use it for"></div>`}
-        <div><label>How did you hear about us?</label><select name="source"><option>Facebook Marketplace</option><option>Google search</option><option>Kijiji</option><option>Friend or family</option><option>Saw a Shedify shed</option><option>Other</option></select></div>
-        <div><label>Who's building it?</label><select name="builder"><option>Me and my son / daughter</option><option>Me and a friend</option><option>I'd like professional assembly</option><option>Not sure yet</option></select></div>
-        <div class="full"><label>Anything else?</label><textarea name="notes" rows="3" placeholder="Site access, timing, questions…"></textarea></div>
-        <label class="full" style="font-weight:500;display:flex;gap:.6rem;align-items:center"><input type="checkbox" name="wapref" style="width:18px;height:18px"> Reply to me on WhatsApp</label>
-        <label class="full" style="font-weight:500;display:flex;gap:.6rem;align-items:center;margin-top:-.4rem"><input type="checkbox" name="spring" ${opts.spring ? 'checked' : ''} style="width:18px;height:18px"> Hold a spring 2027 build slot for me</label>
-        <label class="full" style="font-weight:500;display:flex;gap:.6rem;align-items:center;margin-top:-.4rem"><input type="checkbox" name="news" style="width:18px;height:18px"> Email me the monthly shed tips (unsubscribe any time)</label>
+      <form id="quote-form" class="form-grid qform" style="margin-top:1rem" novalidate>
+        <div><label>Your name <span class="req">*</span></label><input name="name" required autocomplete="name" placeholder="First and last name"></div>
+        <div><label>Phone <span class="req">*</span></label><input name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="(204) 555-1234"></div>
+        <div class="full"><label>Email <span class="opt-l">optional</span></label><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="full"><label>${d ? 'Anything else? <span class="opt-l">optional</span>' : 'What are you looking for?'}</label><textarea name="interest" rows="2" placeholder="${d ? 'Anything we should know?' : 'e.g. 10×12 garden shed for tools, delivered to Steinbach'}"></textarea></div>
+        ${opts.spring ? '<input type="hidden" name="spring" value="1">' : ''}
+        <p class="full form-err" id="q-err" hidden></p>
         <div class="full"><button class="btn btn-coral btn-block">Send my request</button></div>
         ${d ? `<div class="full or-wa"><span>or</span><button type="button" class="btn btn-wa btn-block" id="q-wa">${ICON('phone', 18)} Send it on WhatsApp instead</button></div>` : ''}
       </form></div>`);
@@ -134,11 +129,14 @@
       ev.preventDefault();
       const btn = ev.target.querySelector('.btn-coral'); if (btn.disabled) return;
       const v = Object.fromEntries(new FormData(ev.target));
-      const src = { 'Google search': 'Google Ads', 'Friend or family': 'Referral', 'Saw a Shedify shed': 'Referral' }[v.source] || v.source;
-      if (d) d.town = v.town;
+      const err = document.getElementById('q-err');
+      const bad = !v.name.trim() ? ['name', 'Please add your name.'] : v.phone.replace(/\D/g, '').length < 10 ? ['phone', 'Please add a phone number so Peter can call you back.'] : v.email && !/^\S+@\S+\.\S+$/.test(v.email) ? ['email', 'That email doesn\'t look right. Fix it or leave it empty.'] : null;
+      ev.target.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
+      if (bad) { err.textContent = bad[1]; err.hidden = false; const f = ev.target.querySelector(`[name=${bad[0]}]`); f.classList.add('invalid'); f.focus(); return; }
+      err.hidden = true;
       btn.disabled = true; btn.textContent = 'Sending…';
       try {
-        await Shedify.lead({ ref: Shedify.ref(), name: v.name, email: v.email, phone: v.phone, whatsapp: v.wapref && v.phone ? waNum(v.phone) : '', town: v.town, source: design ? 'Website designer' : src, interest: d ? designTitle(d) : (v.interest || 'General enquiry'), design: d, note: `Builder: ${v.builder}.${v.spring ? ' Wants a spring 2027 slot.' : ''}${v.wapref ? ' Prefers WhatsApp.' : ''} ${v.notes || ''}`.trim(), news: !!v.news });
+        await Shedify.lead({ ref: Shedify.ref(), name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), whatsapp: waNum(v.phone), town: d && d.town || '', source: design ? 'Website designer' : 'Website', interest: d ? designTitle(d) : (v.interest.trim().slice(0, 120) || 'General enquiry'), design: d, note: `${v.spring ? 'Wants a spring 2027 slot. ' : ''}${v.interest ? 'Looking for: ' + v.interest.trim() : ''}`.trim(), news: false });
       } catch (er) {
         btn.disabled = false; btn.textContent = 'Send my request';
         toast(`Sorry, that didn't go through. Please try again, or WhatsApp us${d ? ' with the button below' : ''}.`); return;

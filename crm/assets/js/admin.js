@@ -231,62 +231,158 @@
       <a class="src" href="#materials">Change material costs →</a></details>`;
   }
 
-  /* ---------- MATERIALS & COSTING ---------- */
+  /* ---------- MATERIALS & COSTING (v1.2: calm list, one-click editing, bulk price updates) ---------- */
   const matTest = { style: 'gable', width: 10, depth: 12, door: 'double', sideWindows: 2, frontWindows: false, shutters: false, roof: 'charcoal', wall: 'navy', trim: 'white', tier: 'delivered', km: 0, ramp: false, loft: false, shelving: false, workbench: false, floorUpgrade: false, factoryPaint: false };
   const book = () => { const s = S(); if (!s.costing || !s.costing.materials) { s.costing = JSON.parse(JSON.stringify(JPF.COSTING_DEFAULT)); Store.save(); } return s.costing; };
+  const MAT_GROUPS = [
+    ['base', 'Floor & base', ['length', 'floor', 'floorUp']],
+    ['walls', 'Walls & framing', ['perim', 'wall', 'paint']],
+    ['roof', 'Roof', ['roof', 'roofShingle', 'roofMetal']],
+    ['openings', 'Doors & windows', ['window', 'shutters', 'doorSingle', 'doorDouble', 'doorBarn', 'doorGarage']],
+    ['extras', 'Add-ons', ['loft', 'ramp', 'shelving', 'workbench']],
+    ['kit', 'Every kit', ['each']]
+  ];
+  const matGroup = m => (MAT_GROUPS.find(g => g[2].includes(m.basis)) || MAT_GROUPS[5])[0];
+  const one = u => String(u || '').replace(/(ches|shes|sses|xes)$/, s => s.slice(0, -2)).replace(/([^s])s$/, '$1');
+  const nice = n => (Math.round(n * 100) / 100).toString();
+  const usage = m => {
+    const B = JPF.BASES[m.basis] || { label: m.basis };
+    const per = +m.per === 1 ? (m.basis === 'each' ? 'per shed' : 'per ' + B.label.replace(/^sq ft/, 'sq ft').replace(/^ft /, 'ft ')) : `for every ${nice(m.per)} ${B.label}`;
+    const unit = +m.qty === 1 ? one(m.unit) : m.unit;
+    return `${nice(m.qty)} ${esc(unit)} ${esc(per)}${m.style && m.style !== 'all' ? ` · ${esc((JPF.STYLES[m.style] || {}).name || m.style)} only` : ''}${+m.waste ? ` · +${nice(m.waste)}% waste` : ''}`;
+  };
+  let matCat = 'all', matQ = '', matSup = '';
+  const testName = () => `${matTest.width}×${matTest.depth} ${(JPF.STYLES[matTest.style] || {}).name || ''}`;
+
   VIEWS.materials = () => {
     const b = book(), st = b.settings, T = matTest, q = JPF.quote(T, b), meas = q.meas;
     const opt = (o, sel) => o.map(([v, l]) => `<option value="${v}" ${String(v) === String(sel) ? 'selected' : ''}>${l}</option>`).join('');
-    const bases = Object.entries(JPF.BASES).map(([k, v]) => [k, v.label]);
-    const styles = [['all', 'All styles'], ...Object.entries(JPF.STYLES).map(([k, v]) => [k, 'Only ' + v.name])];
-    const num = (f, v, step, w) => `<input class="inline-edit" data-f="${f}" type="number" step="${step || 'any'}" value="${v}" style="width:${w || 70}px">`;
-    const chk = (k, l) => `<label class="mt-chk"><input type="checkbox" data-t="${k}" ${T[k] ? 'checked' : ''}> ${l}</label>`;
-    return `<div class="view-head"><div><h1>Materials &amp; costing</h1><p>Your materials list and prices. Every shed a customer designs is measured and priced from this list automatically. <span class="placeholder-flag">sample costs: replace with your supplier prices</span></p></div><div class="acts"><button class="btn btn-ghost btn-sm" data-act="mat-reset">Reset to sample list</button><button class="btn btn-coral btn-sm" data-act="mat-add">+ Add material</button></div></div>
-    <div class="mat-help">${ICON('bulb', 18)}<div><b>How it works.</b> For each material, enter what it costs and how much a shed uses, like <i>"1 sheet per 32 sq ft of floor"</i> or <i>"1 per window"</i>. Each design is measured (floor, walls, roof, windows, doors, extras), quantities are rounded up with your waste %, then shop labour and your markup are added. Change a number and every quote updates.</div></div>
-    <div class="mat-top">
-      <div class="panel2" id="mtest"><h3>Try a shed <span class="src">see the price build up</span></h3>
-        <div class="mt-grid">
-          <div class="mt-art">${thumb(T)}</div>
-          <div class="form-grid mt-form">
-            <div><label>Style</label><select data-t="style">${opt(Object.entries(JPF.STYLES).map(([k, v]) => [k, v.name]), T.style)}</select></div>
-            <div><label>Size</label><div style="display:flex;gap:.3rem"><select data-t="width">${opt(JPF.SIZES.widths.map(w => [w, w + '′']), T.width)}</select><select data-t="depth">${opt(JPF.SIZES.depths.map(w => [w, w + '′']), T.depth)}</select></div></div>
-            <div><label>Door</label><select data-t="door">${opt(Object.entries(JPF.DOOR_NAMES).map(([k, v]) => [k, v.split(' (')[0]]), T.door)}</select></div>
-            <div><label>Side windows</label><select data-t="sideWindows">${opt([0, 1, 2, 3, 4, 5].map(n => [n, n]), T.sideWindows)}</select></div>
-            <div><label>Roof</label><select data-t="roof">${opt(JPF.COLORS.roof.map(r => [r.id, r.name]), T.roof)}</select></div>
-            <div><label>Delivery</label><select data-t="tier">${opt([['kit', 'Pick up'], ['delivered', 'Delivered'], ['assembled', 'Delivered + assembly']], T.tier)}</select></div>
-            <div class="full mt-chks">${chk('frontWindows', 'Front windows')}${chk('shutters', 'Shutters')}${chk('ramp', 'Ramp')}${chk('loft', 'Loft')}${chk('shelving', 'Shelving')}${chk('workbench', 'Workbench')}${chk('floorUpgrade', 'T&amp;G floor')}${chk('factoryPaint', 'Paint')}</div>
-          </div>
-        </div>
-        <div class="qb-meas">${meas.floor} sq ft floor · ${meas.wall} sq ft walls · ${meas.roof} sq ft roof · ${meas.perim} ft around · ${meas.windows} windows</div>
-        <div class="mt-sum">
-          <div><span>Materials</span><b>${money(q.materials)}</b></div><div><span>Labour (${q.hours} h)</span><b>${money(q.labour)}</b></div><div><span>Markup ${st.markup}%</span><b>${money(q.markup)}</b></div>${q.delivery ? `<div><span>Delivery</span><b>${money(q.delivery)}</b></div>` : ''}${q.assembly ? `<div><span>Assembly</span><b>${money(q.assembly)}</b></div>` : ''}<div class="tot"><span>Customer price</span><b>${money(q.total)}</b></div><div class="pr"><span>Your profit</span><b>${money(q.profit)}</b></div>
+    const sups = [...new Set(b.materials.map(m => m.supplier).filter(Boolean))].sort();
+    const chip = (k, l) => `<button type="button" class="tgl ${T[k] ? 'on' : ''}" data-act="mt-toggle" data-id="${k}">${l}</button>`;
+    const parts = [['Materials', q.materials, 'c1'], ['Shop labour', q.labour, 'c2'], ['Markup', q.markup, 'c3'], ['Delivery', q.delivery, 'c4'], ['Assembly', q.assembly, 'c5']].filter(p => p[1] > 0);
+    const sum = parts.reduce((a, p) => a + p[1], 0) || 1;
+    const rows = b.materials.map((m, i) => ({ m, i, n: JPF.matQty(m, meas, T.style), g: matGroup(m) }));
+    const top = rows.filter(r => r.n).sort((a, c) => c.n * c.m.cost - a.n * a.m.cost).slice(0, 3);
+    const group = ([k, label]) => {
+      const rs = rows.filter(r => r.g === k); if (!rs.length) return '';
+      const sub = rs.reduce((a, r) => a + r.n * r.m.cost, 0);
+      return `<div class="mg" data-g="${k}"><header class="mg-h"><h4>${label}</h4><span>${rs.length} item${rs.length === 1 ? '' : 's'} · ${money(sub)} on the test shed</span></header>
+        ${rs.map(({ m, i, n }) => `<div class="mr ${n ? '' : 'unused'}" data-i="${i}" data-s="${esc((m.name + ' ' + m.supplier).toLowerCase())}" data-sup="${esc(m.supplier)}">
+          <button type="button" class="mr-main" data-act="mat-edit" data-id="${i}"><b>${esc(m.name)}</b><span class="mr-use">${usage(m)}</span></button>
+          <span class="mr-sup">${m.supplier ? esc(m.supplier) : '<i>no supplier</i>'}</span>
+          <label class="mr-price"><span>$</span><input type="number" inputmode="decimal" min="0" step="0.01" value="${(+m.cost).toFixed(2)}" data-price-i="${i}" aria-label="Price of ${esc(m.name)}"><small>/ ${esc(one(m.unit))}</small></label>
+          <span class="mr-test">${n ? `<b>${money(n * m.cost)}</b><small>${n} ${esc(n === 1 ? one(m.unit) : m.unit)}</small>` : '<small>not on this shed</small>'}</span>
+          <button type="button" class="mr-edit" tabindex="-1" data-act="mat-edit" data-id="${i}" aria-label="Edit ${esc(m.name)}">${ICON('pen', 16)}</button>
+        </div>`).join('')}</div>`;
+    };
+    return `<div class="view-head"><div><h1>Materials &amp; costing</h1><p>What a shed costs you, and what the customer pays. Change a price here and every quote updates. <span class="placeholder-flag">sample costs: replace with your supplier prices</span></p></div><div class="acts"><button class="btn btn-ghost btn-sm" data-act="mat-bulk">Update prices by %</button><button class="btn btn-coral btn-sm" data-act="mat-add">+ Add material</button></div></div>
+
+    <div class="pc panel2" id="mtest">
+      <div class="pc-left">
+        <div class="pc-art">${thumb(T)}</div>
+        <div class="pc-ctl">
+          <div class="pc-sel"><label>Style<select data-t="style">${opt(Object.entries(JPF.STYLES).map(([k, v]) => [k, v.name]), T.style)}</select></label>
+          <label>Size<span class="pc-size"><select data-t="width">${opt(JPF.SIZES.widths.map(w => [w, w + '′']), T.width)}</select>×<select data-t="depth">${opt(JPF.SIZES.depths.map(w => [w, w + '′']), T.depth)}</select></span></label>
+          <label>Door<select data-t="door">${opt(Object.entries(JPF.DOOR_NAMES).map(([k, v]) => [k, v.split(' (')[0]]), T.door)}</select></label>
+          <label>Windows<select data-t="sideWindows">${opt([0, 1, 2, 3, 4, 5].map(n => [n, n]), T.sideWindows)}</select></label>
+          <label>Roof<select data-t="roof">${opt(JPF.COLORS.roof.map(r => [r.id, r.name]), T.roof)}</select></label>
+          <label>Service<select data-t="tier">${opt([['kit', 'Pick up'], ['delivered', 'Delivered'], ['assembled', 'Delivered + assembly']], T.tier)}</select></label></div>
+          <div class="tgls">${chip('frontWindows', 'Front windows')}${chip('shutters', 'Shutters')}${chip('ramp', 'Ramp')}${chip('loft', 'Loft')}${chip('shelving', 'Shelving')}${chip('workbench', 'Workbench')}${chip('floorUpgrade', 'T&amp;G floor')}${chip('factoryPaint', 'Paint')}</div>
         </div>
       </div>
-      <div class="panel2" id="costset"><h3>Labour, markup &amp; delivery</h3>
-        <div class="set-grid">
-          <label>Shop labour rate</label><div>$ ${num('labourRate', st.labourRate, 1)} per hour</div>
-          <label>Shop hours per kit</label><div>${num('hoursBase', st.hoursBase, 0.5, 56)} h + ${num('hoursPerSqft', st.hoursPerSqft, 0.01, 64)} h per sq ft</div>
-          <label>Markup</label><div>${num('markup', st.markup, 1, 56)} % on materials + labour</div>
-          <label>Delivery</label><div>Free within ${num('freeKm', st.freeKm, 1, 56)} km, then $ ${num('perKm', st.perKm, 0.1, 60)} /km</div>
-          <label>Professional assembly</label><div>$ ${num('assemblyFlat', st.assemblyFlat, 10)} + $ ${num('assemblyPerSqft', st.assemblyPerSqft, 0.5, 56)} per sq ft</div>
-          <label>Round prices up to</label><div>nearest $ ${num('round', st.round, 1, 56)}</div>
-        </div>
-        <p class="note">These rules apply to every quote. Delivery distance is entered on each quote.</p>
+      <div class="pc-right">
+        <span class="pc-k">Price check · ${esc(testName())}</span>
+        <div class="pc-total">${money(q.total)}</div>
+        <div class="pc-profit">You keep <b>${money(q.profit)}</b> profit</div>
+        <div class="pc-bar">${parts.map(p => `<i class="${p[2]}" style="width:${(p[1] / sum * 100).toFixed(1)}%"></i>`).join('')}</div>
+        <ul class="pc-legend">${parts.map(p => `<li><i class="${p[2]}"></i>${p[0]}${p[0] === 'Shop labour' ? ` <small>${q.hours} h</small>` : p[0] === 'Markup' ? ` <small>${st.markup}%</small>` : ''}<b>${money(p[1])}</b></li>`).join('')}</ul>
+        ${top.length ? `<p class="pc-top">Biggest costs: ${top.map(r => `${esc(r.m.name)} <b>${money(r.n * r.m.cost)}</b>`).join(' · ')}</p>` : ''}
+        <p class="pc-meas">${meas.floor} sq ft floor · ${meas.wall} sq ft walls · ${meas.roof} sq ft roof</p>
       </div>
     </div>
-    <div class="panel2 tw"><h3>Materials list <span class="src">${b.materials.length} items · changes save as you type · last column shows the test shed above</span></h3>
-      <table class="t mat-t"><thead><tr><th>Material</th><th>Cost</th><th>How much a shed uses</th><th>Waste</th><th>Test shed</th><th></th></tr></thead><tbody>
-      ${b.materials.map((m, i) => { const n = JPF.matQty(m, meas, T.style); return `<tr data-i="${i}" class="${n ? '' : 'off'}">
-        <td><input class="inline-edit wide" data-f="name" value="${esc(m.name)}"><div class="mat-sub">unit <input class="inline-edit" data-f="unit" value="${esc(m.unit)}" style="width:70px"> · <input class="inline-edit" data-f="supplier" value="${esc(m.supplier)}" placeholder="supplier" style="width:130px"></div></td>
-        <td class="nowrap">$ ${num('cost', m.cost, 0.01, 76)}<div class="mat-sub">per ${esc(m.unit.replace(/s$/, ''))}</div></td>
-        <td class="nowrap">${num('qty', m.qty, 'any', 56)} <span class="muted">per</span> ${num('per', m.per, 'any', 60)} <select class="inline-edit" data-f="basis">${opt(bases, m.basis)}</select><div class="mat-sub"><select class="inline-edit" data-f="style">${opt(styles, m.style || 'all')}</select></div></td>
-        <td class="nowrap">${num('waste', m.waste, 1, 52)} %</td>
-        <td class="nowrap">${n ? `${n} ${esc(m.unit)}<div class="mat-sub">${money(n * m.cost)}</div>` : '<span class="muted">not used</span>'}</td>
-        <td><button class="x-btn" data-act="mat-del" data-i="${i}" title="Remove">×</button></td></tr>`; }).join('')}
-      </tbody></table>
-      <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="mat-add">+ Add material</button></div>
+
+    <div class="mat-wrap">
+      <div class="panel2 mat-list">
+        <div class="mat-tools">
+          <div class="mat-search">${ICON('search', 16)}<input id="mat-q" type="search" placeholder="Find a material or supplier" value="${esc(matQ)}"></div>
+          <select id="mat-sup"><option value="">All suppliers</option>${sups.map(s => `<option ${s === matSup ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        </div>
+        <div class="mat-cats">${[['all', 'All']].concat(MAT_GROUPS.map(g => [g[0], g[1]])).map(([k, l]) => `<button type="button" class="${matCat === k ? 'on' : ''}" data-act="mat-cat" data-id="${k}">${l}</button>`).join('')}</div>
+        <div class="mat-hint">${ICON('bulb', 16)} Type a new price straight into the price box. Click a material's name to change anything else about it.</div>
+        <div id="mat-groups">${MAT_GROUPS.map(group).join('')}</div>
+        <p class="mat-empty" hidden>No materials match. <button class="linkbtn" data-act="mat-clear">Show all</button></p>
+      </div>
+
+      <aside class="panel2 mat-rules" id="costset"><h3>Your rates</h3>
+        <div class="rule"><span>Shop labour</span><div class="rin">$<input type="number" min="0" step="1" data-f="labourRate" value="${st.labourRate}">/ hour</div></div>
+        <div class="rule"><span>Shop time per kit</span><div class="rin"><input type="number" min="0" step="0.5" data-f="hoursBase" value="${st.hoursBase}">h +<input type="number" min="0" step="0.01" data-f="hoursPerSqft" value="${st.hoursPerSqft}">h / sq ft</div></div>
+        <div class="rule"><span>Markup</span><div class="rin"><input type="number" min="0" step="1" data-f="markup" value="${st.markup}">% on materials + labour</div></div>
+        <div class="rule"><span>Delivery</span><div class="rin">Free for <input type="number" min="0" step="1" data-f="freeKm" value="${st.freeKm}">km, then $<input type="number" min="0" step="0.1" data-f="perKm" value="${st.perKm}">/ km</div></div>
+        <div class="rule"><span>Professional assembly</span><div class="rin">$<input type="number" min="0" step="10" data-f="assemblyFlat" value="${st.assemblyFlat}">+ $<input type="number" min="0" step="0.5" data-f="assemblyPerSqft" value="${st.assemblyPerSqft}">/ sq ft</div></div>
+        <div class="rule"><span>Round prices up to</span><div class="rin">nearest $<input type="number" min="1" step="1" data-f="round" value="${st.round}"></div></div>
+        <p class="note">These apply to every quote. The delivery distance is entered on each quote.</p>
+        <button class="linkbtn muted" data-act="mat-reset">Reset everything to the sample list</button>
+      </aside>
     </div>`;
   };
+  AFTER.materials = () => matFilter();
+  function matFilter() {
+    const q = matQ.trim().toLowerCase(); let shown = 0;
+    document.querySelectorAll('#mat-groups .mg').forEach(g => {
+      let n = 0;
+      g.querySelectorAll('.mr').forEach(r => { const ok = (matCat === 'all' || g.dataset.g === matCat) && (!q || r.dataset.s.includes(q)) && (!matSup || r.dataset.sup === matSup); r.hidden = !ok; if (ok) n++; });
+      g.hidden = !n; shown += n;
+    });
+    const e = document.querySelector('.mat-empty'); if (e) e.hidden = !!shown;
+  }
+  function matEditor(i, isNew) {
+    const b = book(), m = b.materials[i]; if (!m) return;
+    const bases = Object.entries(JPF.BASES).map(([k, v]) => `<option value="${k}" ${k === m.basis ? 'selected' : ''}>${k === 'each' ? 'shed (every kit)' : v.label}</option>`).join('');
+    const styles = [['all', 'Every style'], ...Object.entries(JPF.STYLES).map(([k, v]) => [k, v.name + ' only'])].map(([k, l]) => `<option value="${k}" ${k === (m.style || 'all') ? 'selected' : ''}>${l}</option>`).join('');
+    const sups = [...new Set(b.materials.map(x => x.supplier).filter(Boolean))].sort();
+    drawer(isNew ? 'New material' : esc(m.name), isNew ? 'Fill in what you can. You can change it any time.' : 'Changes apply to every new quote', `<form id="mat-form" class="me" data-i="${i}" data-new="${isNew ? 1 : ''}">
+      <label class="me-f">What is it?<input name="name" required value="${esc(isNew ? '' : m.name)}" placeholder="e.g. 2×4×8 SPF stud"></label>
+      <div class="me-row"><label class="me-f">Price<span class="me-money">$<input name="cost" type="number" inputmode="decimal" min="0" step="0.01" value="${(+m.cost).toFixed(2)}"></span></label>
+      <label class="me-f">Sold by the<input name="unit" value="${esc(m.unit)}" placeholder="pcs, sheets, bundles…"></label></div>
+      <label class="me-f">Where you buy it<input name="supplier" list="sup-list" value="${esc(m.supplier)}" placeholder="e.g. Lumber yard"><datalist id="sup-list">${sups.map(s => `<option value="${esc(s)}">`).join('')}</datalist></label>
+      <fieldset class="me-use"><legend>How much does a shed use?</legend>
+        <div class="me-sentence"><input name="qty" type="number" min="0" step="any" value="${nice(m.qty)}"><span class="me-u">${esc(m.unit)}</span><span>for every</span><input name="per" type="number" min="0" step="any" value="${nice(m.per)}"><select name="basis">${bases}</select></div>
+        <p class="me-say" id="me-say"></p>
+        <label class="me-f">Used on<select name="style">${styles}</select></label>
+        <div class="me-f">Extra for waste and offcuts<div class="seg" id="me-waste">${[0, 5, 8, 10, 15].map(w => `<button type="button" data-w="${w}" class="${+m.waste === w ? 'on' : ''}">${w}%</button>`).join('')}<span class="seg-c"><input name="waste" type="number" min="0" step="1" value="${nice(m.waste)}">%</span></div></div>
+      </fieldset>
+      <div class="me-prev" id="me-prev"></div>
+      <div class="me-acts"><button class="btn btn-coral">${isNew ? 'Add material' : 'Save changes'}</button><button type="button" class="btn btn-ghost" data-act="${isNew ? 'mat-cancel-new' : 'close-drawer'}" data-id="${i}">Cancel</button>${isNew ? '' : `<button type="button" class="linkbtn danger" data-act="mat-del" data-id="${i}">Remove material</button>`}</div>
+    </form>`);
+    const f = $('#mat-form');
+    const read = () => { const v = Object.fromEntries(new FormData(f)); return Object.assign({}, m, { name: v.name.trim() || 'New material', unit: v.unit.trim() || 'pcs', supplier: v.supplier.trim(), cost: Math.max(0, +v.cost || 0), qty: Math.max(0, +v.qty || 0), per: Math.max(0, +v.per || 0) || 1, basis: v.basis, style: v.style, waste: Math.max(0, +v.waste || 0) }); };
+    const upd = () => {
+      const x = read(), n = JPF.matQty(x, JPF.measure(matTest), matTest.style);
+      f.querySelector('.me-u').textContent = x.unit;
+      $('#me-say').textContent = `Reads as: ${usage(x).replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"')}`;
+      f.querySelectorAll('#me-waste button').forEach(bt => bt.classList.toggle('on', +bt.dataset.w === x.waste));
+      $('#me-prev').innerHTML = n ? `On the test shed (${esc(testName())}): <b>${n} ${esc(n === 1 ? one(x.unit) : x.unit)}</b> × ${money(x.cost)} = <b>${money(n * x.cost)}</b>` : `Not used on the test shed (${esc(testName())}).`;
+    };
+    f.addEventListener('input', upd); f.addEventListener('change', upd);
+    f.querySelector('#me-waste').addEventListener('click', e => { const w = e.target.dataset.w; if (w == null) return; f.waste.value = w; upd(); });
+    f.addEventListener('submit', e => { e.preventDefault(); b.materials[i] = read(); Store.save(); closeDrawer(); rerender(); toast(isNew ? 'Material added' : 'Saved. Quotes now use the new numbers.'); });
+    upd(); setTimeout(() => (isNew ? f.name : f.cost).focus(), 260);
+  }
+  function matBulk() {
+    const b = book(); const sups = [...new Set(b.materials.map(x => x.supplier).filter(Boolean))].sort();
+    drawer('Update prices by %', 'For when a supplier raises or lowers their prices', `<form id="bulk-form" class="me">
+      <label class="me-f">Which materials?<select name="sup"><option value="">All materials (${b.materials.length})</option>${sups.map(s => `<option value="${esc(s)}">${esc(s)} (${b.materials.filter(m => m.supplier === s).length})</option>`).join('')}</select></label>
+      <div class="me-f">Change prices by<div class="seg">${[-5, 3, 5, 10].map(p => `<button type="button" data-p="${p}">${p > 0 ? '+' : ''}${p}%</button>`).join('')}<span class="seg-c"><input name="pct" type="number" step="0.5" value="5">%</span></div></div>
+      <div class="me-prev" id="bulk-prev"></div>
+      <div class="me-acts"><button class="btn btn-coral">Apply</button><button type="button" class="btn btn-ghost" data-act="close-drawer">Cancel</button></div></form>`);
+    const f = $('#bulk-form');
+    const calc = () => { const pct = +f.pct.value || 0, sup = f.sup.value; const sel = b.materials.filter(m => !sup || m.supplier === sup); const after = { materials: b.materials.map(m => (!sup || m.supplier === sup) ? Object.assign({}, m, { cost: Math.round(m.cost * (1 + pct / 100) * 100) / 100 }) : m), settings: b.settings }; return { pct, sel, before: JPF.quote(matTest, b).total, after: JPF.quote(matTest, after).total, book: after }; };
+    const upd = () => { const c = calc(); f.querySelectorAll('.seg button').forEach(bt => bt.classList.toggle('on', +bt.dataset.p === c.pct)); $('#bulk-prev').innerHTML = `${c.sel.length} material${c.sel.length === 1 ? '' : 's'} will change by <b>${c.pct > 0 ? '+' : ''}${c.pct}%</b>.<br>Test shed (${esc(testName())}): ${money(c.before)} → <b>${money(c.after)}</b>`; };
+    f.addEventListener('input', upd); f.addEventListener('change', upd);
+    f.querySelector('.seg').addEventListener('click', e => { if (e.target.dataset.p == null) return; f.pct.value = e.target.dataset.p; upd(); });
+    f.addEventListener('submit', e => { e.preventDefault(); const c = calc(); if (!c.pct) { closeDrawer(); return; } b.materials = c.book.materials; Store.save(); Store.log(`Material prices changed by ${c.pct}%${f.sup.value ? ' for ' + f.sup.value : ''}`); closeDrawer(); rerender(); toast(`${c.sel.length} prices updated`); });
+    upd();
+  }
 
   /* ---------- QUOTES ---------- */
   VIEWS.quotes = () => {
@@ -612,22 +708,28 @@
       case 'export-subs': { const csv = 'email,name,source,joined,status\n' + s.subscribers.map(x => [x.email, x.name, x.source, x.joined.slice(0, 10), x.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); aEl.download = 'shedify-subscribers.csv'; aEl.click(); break; }
       case 'save-prices': { document.querySelectorAll('[data-price]').forEach(i => { const m = JPF.MODELS.find(x => x.id === i.dataset.price); const v = +i.value; if (v && v !== JPF.quote(m).total) s.priceOverrides[m.id] = v; else delete s.priceOverrides[m.id]; }); Store.save(); toast('Prices saved. The website catalog now shows them.'); break; }
       case 'reset-prices': s.priceOverrides = {}; Store.save(); rerender(); toast('Prices reset'); break;
-      case 'mat-add': { const b = book(); b.materials.push({ id: 'm' + Date.now(), name: 'New material', unit: 'pcs', cost: 0, qty: 1, per: 1, basis: 'each', waste: 0, supplier: '', style: 'all' }); Store.save(); if (location.hash !== '#materials') location.hash = '#materials'; else { rerender(); const r = document.querySelectorAll('.mat-t tbody tr'); const last = r[r.length - 1]; last.scrollIntoView({ block: 'center' }); last.querySelector('input').select(); } break; }
-      case 'mat-del': { const b = book(); const m = b.materials[+el.dataset.i]; if (m && confirmDel(m.name)) { b.materials.splice(+el.dataset.i, 1); Store.save(); rerender(); toast(`Removed ${m.name}`); } break; }
-      case 'mat-reset': s.costing = JSON.parse(JSON.stringify(JPF.COSTING_DEFAULT)); Store.save(); rerender(); toast('Sample materials list restored'); break;
+      case 'mat-add': { const b = book(); b.materials.push({ id: 'm' + Date.now(), name: 'New material', unit: 'pcs', cost: 0, qty: 1, per: 1, basis: 'each', waste: 0, supplier: '', style: 'all' }); if (location.hash !== '#materials') location.hash = '#materials'; matEditor(b.materials.length - 1, true); break; }
+      case 'mat-cancel-new': { const b = book(); b.materials.splice(+id, 1); closeDrawer(); break; }
+      case 'mat-edit': matEditor(+id); break;
+      case 'mat-bulk': matBulk(); break;
+      case 'mat-cat': matCat = id; document.querySelectorAll('.mat-cats button').forEach(x => x.classList.toggle('on', x.dataset.id === id)); matFilter(); break;
+      case 'mat-clear': matCat = 'all'; matQ = ''; matSup = ''; rerender(); break;
+      case 'mt-toggle': matTest[id] = !matTest[id]; rerender(); break;
+      case 'mat-del': { const b = book(); const m = b.materials[+id]; if (m && confirm(`Remove "${m.name}" from your materials list?`)) { b.materials.splice(+id, 1); Store.save(); closeDrawer(); rerender(); toast(`Removed ${m.name}`); } break; }
+      case 'mat-reset': if (confirm('Replace your whole materials list and rates with the sample list? Your own prices will be lost.')) { s.costing = JSON.parse(JSON.stringify(JPF.COSTING_DEFAULT)); Store.save(); rerender(); toast('Sample materials list restored'); } break;
       case 'clear-sample': if (confirm('Remove all leads, customers, quotes, deliveries, subscribers and handymen? Your materials list and settings stay.')) { Store.clearSample(); rerender(); toast('Cleared'); } break;
       case 'load-sample': Store.loadSample(); rerender(); toast('Sample data added'); break;
       case 'export-all': { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([JSON.stringify(S(), null, 1)], { type: 'application/json' })); a2.download = `shedify-crm-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a2); a2.click(); a2.remove(); break; }
       case 'remove-user': if (confirm(`Remove the login for ${id}?`)) Store.api('auth.php', { method: 'POST', body: { action: 'remove-user', username: id } }).then(loadUsers).catch(er => toast(er.message)); break;
     }
   });
-  const confirmDel = () => true;
+  document.addEventListener('input', e => { if (e.target.id === 'mat-q') { matQ = e.target.value; matFilter(); } });
   // materials screen: save edits as they happen
   document.addEventListener('change', e => {
     if (!S()) return;
     const t = e.target, b = S().costing;
-    const row = t.closest('.mat-t tbody tr');
-    if (row && t.dataset.f) { const m = b.materials[+row.dataset.i]; const f = t.dataset.f; m[f] = ['cost', 'qty', 'per', 'waste'].includes(f) ? Math.max(0, +t.value || 0) : t.value; Store.save(); rerender(); return; }
+    if (t.dataset.priceI != null) { const m = b.materials[+t.dataset.priceI]; if (m) { m.cost = Math.max(0, +t.value || 0); Store.save(); setTimeout(() => { const ae = document.activeElement, d = ae && ae.dataset || {}; const sel = d.priceI != null ? `[data-price-i="${d.priceI}"]` : d.act && d.id != null ? `[data-act="${d.act}"][data-id="${d.id}"]` : null; rerender(); const nx = sel && document.querySelector(sel); if (nx) { nx.focus(); if (nx.select) nx.select(); } }, 0); toast(`${m.name}: $${m.cost.toFixed(2)} per ${one(m.unit)}`); } return; }
+    if (t.id === 'mat-sup') { matSup = t.value; matFilter(); return; }
     if (t.closest('#costset') && t.dataset.f) { b.settings[t.dataset.f] = Math.max(0, +t.value || 0); Store.save(); rerender(); return; }
     if (t.closest('#mtest') && t.dataset.t) { const k = t.dataset.t; matTest[k] = t.type === 'checkbox' ? t.checked : ['width', 'depth', 'sideWindows'].includes(k) ? +t.value : t.value; rerender(); return; }
   });

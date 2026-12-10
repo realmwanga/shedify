@@ -22,6 +22,7 @@ if ($kind === 'subscribe') {
   if (!preg_match('/^[a-z0-9]{6,40}$/i', $ref)) fail('Bad request.');
   $name = clean_str($b['name'] ?? '', 100);
   if ($name === '') fail('Please enter your name.');
+  if (strlen(preg_replace('/\D/', '', (string)($b['phone'] ?? '') . (string)($b['whatsapp'] ?? ''))) < 7) fail('Please enter a phone number.');
   $email = clean_str($b['email'] ?? '', 160);
   if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please enter a valid email.');
   $item = ['type' => 'lead', 'ref' => $ref, 'at' => $now, 'name' => $name, 'email' => $email,

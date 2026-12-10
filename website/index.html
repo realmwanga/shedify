@@ -34,13 +34,26 @@
   </div>
 </section>
 
-<section class="adv-sec"><div class="container">
-  <div class="adv-grid"><a class="adv" href="design.html"><span class="adv-ic" data-icon="pen" data-size="24"></span><h3>Design it yourself</h3><p>Pick the style, size, doors, windows and colours, and turn it around in 3D.</p><span class="adv-go">Start designing →</span></a><a class="adv" href="save.html"><span class="adv-ic" data-icon="tag" data-size="24"></span><h3>Pay about 15% less</h3><p>Less than a comparable big-brand shed, and up to $1,000 more saved if you build it yourself.</p><span class="adv-go">How you save →</span></a><a class="adv" href="about.html"><span class="adv-ic" data-icon="hammer" data-size="24"></span><h3>Made by Peter, by hand</h3><p>A local contractor with 20+ years on the tools cuts every kit in his own Manitoba shop.</p><span class="adv-go">Meet Peter →</span></a><a class="adv" href="family.html"><span class="adv-ic" data-icon="users" data-size="24"></span><h3>Build it together</h3><p>Every piece numbered, a picture guide, and a weekend project with someone you love.</p><span class="adv-go">How the build works →</span></a></div>
-</div></section>
-
-<section class="spring"><div class="container spring-inner">
-  <div><span class="eyebrow">Spring 2027</span><h2>Build slots are limited.</h2><p>Peter cuts a set number of kits each spring, and slots go first come, first served. Send your design now to hold yours. No payment until your quote is confirmed.</p></div>
-  <div><a class="btn btn-coral btn-lg" href="#" data-quote data-spring="1">Hold my spring slot</a></div>
+<section class="tiles" aria-label="Why Shedify"><div class="tiles-grid">
+  <a class="tile t-design" href="design.html">
+    <div class="tile-copy"><span class="tile-eyebrow">The shed designer</span><h2>Design it yourself.</h2><p>Style, size, doors, windows and colours. Turn it around in 3D.</p><span class="tile-cta">Start designing</span></div>
+    <div class="tile-art art-sheds" id="art-sheds"></div>
+  </a>
+  <a class="tile t-save" href="save.html">
+    <div class="tile-copy"><span class="tile-eyebrow">Fair price</span><h2>Pay about 15% less.</h2><p>Than a comparable big-brand shed. Build it yourself and keep up to $1,000 more.</p><span class="tile-cta">See how you save</span></div>
+    <div class="tile-art art-save" aria-hidden="true"><div class="big-num">15<span>%</span></div><div class="save-chips"><span>less than big brands</span><span>+ up to $1,000 if you build it</span></div></div>
+  </a>
+  <a class="tile t-peter" href="about.html">
+    <div class="tile-copy"><span class="tile-eyebrow">Local craftsman</span><h2>Made by Peter, by hand.</h2><p>20+ years on the tools. Every kit cut in his own Manitoba shop.</p><span class="tile-cta">Meet Peter</span></div>
+    <div class="tile-art art-stamp" aria-hidden="true"><svg viewBox="0 0 240 240" width="230" height="230"><defs><path id="stamp-c" d="M120,120 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="120" cy="120" r="66" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text font-size="17" font-weight="700" fill="currentColor"><textPath href="#stamp-c" textLength="548" lengthAdjust="spacing">HANDMADE BY PETER · MANITOBA ·</textPath></text><g transform="translate(120 120) rotate(-35)" fill="currentColor"><rect x="-5" y="-6" width="10" height="58" rx="4"/><path d="M-30,-26 h48 a8,8 0 0 1 8,8 v6 a6,6 0 0 1 -6,6 h-50 z"/><path d="M26,-26 q14,6 12,22 q-6,-8 -12,-8 z"/></g></svg></div>
+  </a>
+  <a class="tile t-family" href="family.html">
+    <div class="tile-copy"><span class="tile-eyebrow">A weekend project</span><h2>Build it together.</h2><p>Every piece numbered, a picture guide, and someone you love beside you.</p><span class="tile-cta">How the build works</span></div>
+    <div class="tile-art art-boards" aria-hidden="true"><div class="boards"><i style="--w:92%"><b>1</b></i><i style="--w:78%"><b>2</b></i><i style="--w:86%"><b>3</b></i><i style="--w:64%"><b>4</b></i><i style="--w:72%"><b>5</b></i></div></div>
+  </a>
+  <a class="tile tile-wide t-spring" href="#" data-quote data-spring="1">
+    <div class="tile-copy"><span class="tile-eyebrow">Spring 2027</span><h2>Build slots are limited.</h2><p>Peter cuts a set number of kits each spring. First come, first served, and no payment until your quote is confirmed.</p><span class="tile-cta">Hold my spot</span></div>
+  </a>
 </div></section>
 
 <section class="how3"><div class="container">
@@ -79,6 +92,8 @@
   sw.innerHTML = walls.map(w => `<button style="background:${JPF.colorHex('walls', w)}" title="${JPF.colorName('walls', w)}" aria-label="${JPF.colorName('walls', w)}" data-w="${w}" class="${w === heroCfg.wall ? 'on' : ''}"></button>`).join('');
   sw.addEventListener('click', e => { const w = e.target.dataset.w; if (!w) return; heroCfg.wall = w; heroCfg.trim = w === 'cream' ? 'navy' : 'white'; sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.w === w)); if (viewer) viewer.set(heroCfg); else document.getElementById('hero-shed').innerHTML = JPF.drawShed(heroCfg); open(); });
   open();
+  const arts = [{ style: 'gable', wall: 'barnred', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 1 }, { style: 'cottage', wall: 'sage', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 2, frontWindows: true, shutters: true }, { style: 'barn', wall: 'cream', trim: 'navy', roof: 'charcoal', door: 'barn', sideWindows: 1 }];
+  document.getElementById('art-sheds').innerHTML = arts.map((c, i) => `<div class="as as${i}">${JPF.drawShed(Object.assign({ width: 10, depth: 12, scene: 'none', img: { w: 480, h: 360, az: [0.75, 0.55, 0.35][i] } }, c))}</div>`).join('');
 </script>
 </body>
 </html>
