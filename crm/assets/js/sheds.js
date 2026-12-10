@@ -65,7 +65,7 @@
     tiers: {
       kit: { name: 'Kit only (you pick up)', perSqft: 0, flat: 0 },
       delivered: { name: 'Kit + trailer delivery', perSqft: 0, flat: 0 },
-      assembled: { name: 'Delivered + handyman assembly', perSqft: 14, flat: 450 }
+      assembled: { name: 'Delivered + professional assembly', perSqft: 14, flat: 450 }
     },
     freeDeliveryKm: 50,
     perKm: 2.6

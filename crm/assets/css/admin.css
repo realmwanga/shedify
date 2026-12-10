@@ -250,3 +250,4 @@ table.t tr.click:hover td { background: #FBF8F2; }
 .save-state.saving { color: #9A6B57; }
 .save-state.offline, .save-state.signed-out { color: #A2463B; font-weight: 600; }
 @media (max-width: 700px) { .save-state { display: none; } .save-state.offline { display: inline; } }
+.empty-state { text-align: center; padding: 2.6rem 1.4rem; } .empty-state h3 { margin: 0 0 .4rem; }

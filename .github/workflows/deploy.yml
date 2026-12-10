@@ -5,7 +5,10 @@
 #   SITE_FTP_PASSWORD
 #   CRM_FTP_USER      FTP account whose folder is the crm.shedifykits.com folder
 #   CRM_FTP_PASSWORD
-# Optional repository variable FTP_PROTOCOL: "ftps" (default) or "ftp" if your host has no FTPS.
+# Optional repository variables:
+#   FTP_PROTOCOL  "ftps" (default) or "ftp" if the server has no secure FTP
+#   FTP_SECURITY  "loose" if the server's FTPS certificate doesn't match its name (common on a new VPS)
+#   FTP_PORT      only if the server doesn't use port 21
 name: Deploy
 
 on:
@@ -28,6 +31,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check the upload logins are set
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U1: ${{ secrets.SITE_FTP_USER }}
+          U2: ${{ secrets.CRM_FTP_USER }}
+        run: |
+          if [ -z "$S" ] || [ -z "$U1" ] || [ -z "$U2" ]; then
+            echo "::error::The FTP secrets aren't set yet. Add FTP_SERVER, SITE_FTP_USER, SITE_FTP_PASSWORD, CRM_FTP_USER and CRM_FTP_PASSWORD under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Stamp the version number
         run: |
           V=$(tr -d ' \r\n' < VERSION)
@@ -45,6 +59,8 @@ jobs:
           username: ${{ secrets.SITE_FTP_USER }}
           password: ${{ secrets.SITE_FTP_PASSWORD }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          port: ${{ vars.FTP_PORT || 21 }}
           local-dir: ./website/
           server-dir: ./
 
@@ -55,6 +71,8 @@ jobs:
           username: ${{ secrets.CRM_FTP_USER }}
           password: ${{ secrets.CRM_FTP_PASSWORD }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          port: ${{ vars.FTP_PORT || 21 }}
           local-dir: ./crm/
           server-dir: ./
 

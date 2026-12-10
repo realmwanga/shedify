@@ -4,7 +4,7 @@ Two sites in one repository:
 
 | Folder | Goes live at | What it is |
 |---|---|---|
-| `website/` | https://shedifykits.com | Public site for customers: catalog, 3D designer, quote requests, WhatsApp. Never contains prices, costs or owner links. |
+| `website/` | https://shedifykits.com | Public site for customers: home, 3D designer, ready-made kits, How you save, Meet Peter, Build it together, FAQ, 404. Never contains prices, costs or owner links. |
 | `crm/` | https://crm.shedifykits.com | Pete's CRM behind a login: leads, automatic quotes from the materials list, customers, production, deliveries, newsletter, settings. |
 
 ## How updates go live

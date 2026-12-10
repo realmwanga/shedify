@@ -61,7 +61,7 @@
     ['production', 'box', 'Production & materials', () => S().inventory.filter(i => i.onHand < i.reorderAt).length || ''],
     ['materials', 'ruler', 'Materials & costing'],
     ['deliveries', 'truck', 'Deliveries', () => S().deliveries.filter(d => d.status !== 'delivered').length],
-    ['handymen', 'tool', 'Handyman network'],
+    ['handymen', 'tool', 'Assembly builders'],
     ['Marketing'],
     ['newsletter', 'mail', 'Tips & tricks emails'],
     ['catalog', 'tag', 'Catalog models'],
@@ -89,10 +89,19 @@
   const lq = l => l.design ? JPF.quote(Object.assign({ km: l.km || 0 }, l.design)).total : (l.value || 0);
   const leadById = id => S().leads.find(l => l.id === id);
   const custById = id => S().customers.find(c => c.id === id);
-  function addUpdate(c, stage, text, photo) {
-    c.updates.push({ at: now(), stage, text, photo: !!photo });
+  /* open the customer's WhatsApp or email with a message ready to send */
+  const waLink = (phone, text) => { let n = String(phone || '').replace(/\D/g, ''); if (n.length === 10) n = '1' + n; return n.length >= 11 ? `https://wa.me/${n}?text=${encodeURIComponent(text)}` : ''; };
+  const mailLink = (email, subject, text) => email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : '';
+  function sendVia(via, who, subject, text) {
+    const url = via === 'wa' ? waLink(who.whatsapp || who.phone, text) : via === 'email' ? mailLink(who.email, subject, text) : '';
+    if (via !== 'log' && !url) { toast(via === 'wa' ? `No mobile number on file for ${who.name}.` : `No email on file for ${who.name}.`); return false; }
+    if (url) window.open(url, '_blank');
+    return true;
+  }
+  function addUpdate(c, stage, text, photo, via) {
+    c.updates.push({ at: now(), stage, text, photo: !!photo, via: via || 'logged' });
     if (stage > c.stage) c.stage = stage;
-    Store.save(); Store.log(`Progress update sent to ${c.name}: ${STAGES[stage]}`);
+    Store.save(); Store.log(`Progress update ${via === 'wa' ? 'sent on WhatsApp' : via === 'email' ? 'emailed' : 'logged'} for ${c.name}: ${STAGES[stage]}`);
   }
   const TEMPLATES = [
     'Deposit received. Thank you for choosing Shedify! Your shed is booked into the shop schedule.',
@@ -259,7 +268,7 @@
           <label>Shop hours per kit</label><div>${num('hoursBase', st.hoursBase, 0.5, 56)} h + ${num('hoursPerSqft', st.hoursPerSqft, 0.01, 64)} h per sq ft</div>
           <label>Markup</label><div>${num('markup', st.markup, 1, 56)} % on materials + labour</div>
           <label>Delivery</label><div>Free within ${num('freeKm', st.freeKm, 1, 56)} km, then $ ${num('perKm', st.perKm, 0.1, 60)} /km</div>
-          <label>Handyman assembly</label><div>$ ${num('assemblyFlat', st.assemblyFlat, 10)} + $ ${num('assemblyPerSqft', st.assemblyPerSqft, 0.5, 56)} per sq ft</div>
+          <label>Professional assembly</label><div>$ ${num('assemblyFlat', st.assemblyFlat, 10)} + $ ${num('assemblyPerSqft', st.assemblyPerSqft, 0.5, 56)} per sq ft</div>
           <label>Round prices up to</label><div>nearest $ ${num('round', st.round, 1, 56)}</div>
         </div>
         <p class="note">These rules apply to every quote. Delivery distance is entered on each quote.</p>
@@ -299,8 +308,8 @@
       <table class="est-table">${p.lines.map(l => `<tr><td>${esc(l.label)}</td><td>${l.amt ? money(l.amt) : 'Free'}</td></tr>`).join('')}<tr class="total"><td>Total (before tax)</td><td>${money(p.total)}</td></tr><tr><td class="muted">Deposit (30%)</td><td class="muted">${money(p.total * .3)}</td></tr></table>
       ${quoteBreak(q.design, true)}
       <div class="btn-row" style="margin-top:1.2rem">
-        ${q.status === 'draft' ? `<button class="btn btn-coral btn-sm" data-act="quote-send" data-id="${q.id}">Send to customer</button>` : ''}
-        ${q.status === 'sent' ? `<button class="btn btn-coral btn-sm" data-act="quote-accept" data-id="${q.id}">Mark accepted (deposit paid)</button><button class="btn btn-ghost btn-sm" data-act="quote-send" data-id="${q.id}">Resend</button>` : ''}
+        ${q.status === 'draft' ? `<button class="btn btn-wa btn-sm" data-act="quote-send" data-via="wa" data-id="${q.id}">Send on WhatsApp</button><button class="btn btn-coral btn-sm" data-act="quote-send" data-via="email" data-id="${q.id}">Send by email</button><button class="btn btn-ghost btn-sm" data-act="quote-send" data-via="log" data-id="${q.id}">Mark as sent</button>` : ''}
+        ${q.status === 'sent' ? `<button class="btn btn-coral btn-sm" data-act="quote-accept" data-id="${q.id}">Mark accepted (deposit paid)</button><button class="btn btn-ghost btn-sm" data-act="quote-send" data-via="wa" data-id="${q.id}">Resend on WhatsApp</button><button class="btn btn-ghost btn-sm" data-act="quote-send" data-via="email" data-id="${q.id}">Resend by email</button>` : ''}
         <button class="btn btn-ghost btn-sm" data-act="quote-pdf">Download PDF</button>
         <a class="btn btn-ghost btn-sm" target="_blank" href="${SITE()}/design.html?${new URLSearchParams(Object.fromEntries(Object.entries(q.design).map(([k, v]) => [k, v === true ? 1 : v])))}">Open in designer</a>
       </div>
@@ -333,7 +342,7 @@
     const s = S();
     const id = location.hash.split('/')[1]; if (id) curCust = id;
     const c = custById(curCust) || s.customers[0]; curCust = c && c.id;
-    if (!c) return '<p>No customers yet.</p>';
+    if (!c) return `<div class="view-head"><div><h1>Customers &amp; projects</h1></div></div><div class="panel2 empty-state"><h3>No customers yet</h3><p class="muted">A customer is added when you mark a lead as <b>Won</b> or a quote as <b>accepted</b>.</p><a class="btn btn-navy btn-sm" href="#leads">Go to leads →</a></div>`;
     const last = c.updates[c.updates.length - 1];
     const nextStage = Math.min(6, c.stage + 1);
     return `<div class="view-head"><div><h1>Customers &amp; projects</h1><p>Track every order from deposit to "we built it", and send customers progress updates with one click.</p></div></div>
@@ -356,18 +365,17 @@
           <div class="panel2"><h3>Send a progress update</h3>
             <label>Stage</label><select id="u-stage">${STAGES.map((st, i) => `<option value="${i}" ${i === (c.stage < 6 && last && last.stage === c.stage ? nextStage : c.stage) ? 'selected' : ''}>${st}</option>`).join('')}</select>
             <label style="margin-top:.8rem">Message</label><textarea id="u-text" rows="5">${esc(TEMPLATES[c.stage < 6 && last && last.stage === c.stage ? nextStage : c.stage])}</textarea>
-            <label style="display:flex;gap:.5rem;align-items:center;font-weight:500;margin-top:.7rem"><input type="checkbox" id="u-photo" checked style="width:18px;height:18px"> Attach shop photo</label>
-            <label style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input type="checkbox" id="u-sms" checked style="width:18px;height:18px"> Also text the customer (SMS)</label>
-            <div class="btn-row"><button class="btn btn-coral btn-sm" data-act="send-update" data-id="${c.id}">Send update to ${esc(c.name.split(' ')[0])}</button></div>
+            <p class="src" style="margin:.5rem 0 0">Opens WhatsApp or your email with the message ready. Add a shop photo there if you like.</p>
+            <div class="btn-row"><button class="btn btn-wa btn-sm" data-act="send-update" data-via="wa" data-id="${c.id}">Send on WhatsApp</button><button class="btn btn-navy btn-sm" data-act="send-update" data-via="email" data-id="${c.id}">Send by email</button><button class="btn btn-ghost btn-sm" data-act="send-update" data-via="log" data-id="${c.id}">Just log it</button></div>
           </div>
-          <div class="panel2"><h3>Update history</h3>${c.updates.slice().reverse().map(u => `<div class="update"><div class="dot">${ICON(u.stage === 6 ? 'flag' : u.stage >= 4 ? 'truck' : 'hammer', 16)}</div><div><b style="color:var(--navy);font-size:.9rem">${STAGES[u.stage]}</b><div style="font-size:.88rem">${esc(u.text)}</div>${u.photo ? `<div class="ph">${ICON('camera', 15)} shop photo</div>` : ''}<div class="when">${fmtY(u.at)} · emailed${u.sms ? ' + texted' : ''}</div></div></div>`).join('') || '<p class="muted">No updates sent yet.</p>'}</div>
+          <div class="panel2"><h3>Update history</h3>${c.updates.slice().reverse().map(u => `<div class="update"><div class="dot">${ICON(u.stage === 6 ? 'flag' : u.stage >= 4 ? 'truck' : 'hammer', 16)}</div><div><b style="color:var(--navy);font-size:.9rem">${STAGES[u.stage]}</b><div style="font-size:.88rem">${esc(u.text)}</div>${u.photo ? `<div class="ph">${ICON('camera', 15)} shop photo</div>` : ''}<div class="when">${fmtY(u.at)} · ${u.via === 'wa' ? 'sent on WhatsApp' : u.via === 'email' ? 'emailed' : u.via === 'logged' ? 'logged' : 'sent'}</div></div></div>`).join('') || '<p class="muted">No updates sent yet.</p>'}</div>
         </div>
       </div>
     </div>`;
   };
   AFTER.customers = () => { $('#u-stage') && $('#u-stage').addEventListener('change', e => { $('#u-text').value = TEMPLATES[+e.target.value]; }); };
   function portal(c) {
-    drawer('Customer\'s view', 'What ' + esc(c.name) + ' sees at their private project link', `<div class="email"><div class="eh"><img src="assets/img/logo-white.png" alt="Shedify"><span>Your shed</span></div>
+    drawer('Progress summary', 'A summary of ' + esc(c.name) + '\'s order you can screenshot and send them', `<div class="email"><div class="eh"><img src="assets/img/logo-white.png" alt="Shedify"><span>Your shed</span></div>
       <div class="hero-e"><h2>Hi ${esc(c.name.split(' ')[0])}, here's your shed!</h2><div class="muted">${esc(c.model)}</div></div>
       <div class="eb"><div style="background:linear-gradient(180deg,#e3ecf2,#efe6d4);border-radius:12px;padding:.6rem;margin-bottom:1rem">${thumb(c.design)}</div>
       <div class="tracker">${STAGES.map((st, i) => `<div class="st ${i <= c.stage ? 'done' : ''} ${i === c.stage ? 'cur' : ''}">${st}</div>`).join('')}</div>
@@ -382,13 +390,18 @@
     const cols = [[0, 'Queued (deposit in)'], [1, 'Materials ordered'], [2, 'Cutting & labelling'], [3, 'Bundled, ready to ship']];
     const queued = s.customers.filter(c => c.stage <= 3);
     const need = {}; queued.forEach(() => s.inventory.forEach(i => need[i.sku] = (need[i.sku] || 0) + i.perShed));
-    return `<div class="view-head"><div><h1>Production &amp; materials</h1><p>The shop board: every kit from deposit to bundled, plus the lumber and hardware it takes.</p></div><div class="acts"><button class="btn btn-ghost btn-sm" data-act="print-board">Print shop sheet</button></div></div>
+    return `<div class="view-head"><div><h1>Production &amp; materials</h1><p>The shop board: every kit from deposit to bundled, plus the lumber and hardware it takes.</p></div><div class="acts"><button class="btn btn-ghost btn-sm" data-act="add-stock">+ Add stock item</button><button class="btn btn-ghost btn-sm" data-act="print-board">Print shop sheet</button></div></div>
     <div class="kanban" style="grid-template-columns:repeat(4,minmax(220px,1fr))">${cols.map(([st, n]) => { const items = s.customers.filter(c => c.stage === st); return `<div class="kcol"><h4>${n} <span>${items.length}</span></h4>${items.map(c => `<div class="kcard"><div style="background:#f3ede1;border-radius:8px;padding:2px;margin-bottom:.5rem;height:90px">${thumb(c.design)}</div><b>${esc(c.name)}</b><div class="m">${c.design.width}×${c.design.depth} ${JPF.STYLES[c.design.style].short} · ${JPF.colorName('walls', c.design.wall)}</div><div class="f"><button class="btn btn-ghost btn-sm" style="padding:.3rem .7rem" data-act="cutlist" data-id="${c.id}">Cut list</button>${st < 3 ? `<button class="btn btn-navy btn-sm" style="padding:.3rem .7rem" data-act="advance" data-id="${c.id}">Next →</button>` : `<button class="btn btn-coral btn-sm" style="padding:.3rem .7rem" data-act="sched-del" data-id="${c.id}">Book delivery</button>`}</div></div>`).join('') || '<div class="src" style="padding:.4rem">Nothing here</div>'}</div>`; }).join('')}</div>
     <div class="panel2 tw" style="margin-top:1.2rem"><h3>Materials on hand <span class="muted" style="font-size:.8rem;font-weight:500">"Needed" = rough average for the ${queued.length} kits in the queue</span></h3>
       <table class="t"><thead><tr><th>Item</th><th>SKU</th><th>On hand</th><th>Reorder at</th><th>Needed</th><th>Supplier</th><th></th></tr></thead><tbody>
       ${s.inventory.map(i => { const low = i.onHand < i.reorderAt, short = i.onHand < (need[i.sku] || 0); return `<tr><td><b>${esc(i.name)}</b></td><td class="src">${i.sku}</td><td class="${low || short ? 'low' : ''}">${i.onHand} ${i.unit}</td><td>${i.reorderAt}</td><td>${need[i.sku] || 0}</td><td class="src">${esc(i.supplier)}</td><td>${low || short ? `<button class="btn btn-coral btn-sm" style="padding:.3rem .8rem" data-act="reorder" data-sku="${i.sku}">Reorder</button>` : '<span class="pill-s s-active">OK</span>'}</td></tr>`; }).join('')}
+      ${s.inventory.length ? '' : '<tr><td colspan="7" class="muted" style="text-align:center;padding:1.4rem">No stock items yet. Press <b>+ Add stock item</b> to track lumber and hardware you keep on hand.</td></tr>'}
       </tbody></table></div>`;
   };
+  function miniForm(title, fields, onSave) {
+    drawer(title, '', `<form id="mini-form" class="form-grid">${fields.map(([k, label, type, val]) => `<div class="${type === 'wide' ? 'full' : ''}"><label>${label}</label><input name="${k}" ${type === 'number' ? 'type="number" min="0" step="any"' : ''} value="${esc(val == null ? '' : val)}" ${k === fields[0][0] ? 'required' : ''}></div>`).join('')}<div class="full"><button class="btn btn-navy">Save</button></div></form>`);
+    $('#mini-form').addEventListener('submit', e => { e.preventDefault(); onSave(Object.fromEntries(new FormData(e.target))); Store.save(); closeDrawer(); rerender(); toast('Saved'); });
+  }
 
   /* ---------- DELIVERIES ---------- */
   let calOffset = 0;
@@ -436,9 +449,9 @@
   }
 
   /* ---------- HANDYMEN ---------- */
-  VIEWS.handymen = () => `<div class="view-head"><div><h1>Handyman network</h1><p>Vetted local builders you refer for "Delivered + assembly" orders. <span class="placeholder-flag">sample people</span></p></div><div class="acts"><button class="btn btn-coral btn-sm" data-act="toast" data-msg="In the live version this opens a sign-up form for new handymen.">+ Add handyman</button></div></div>
-    <div class="panel2 tw"><table class="t"><thead><tr><th>Name</th><th>Area</th><th>Rate</th><th>Rating</th><th>Jobs</th><th>Availability</th><th>Phone</th></tr></thead><tbody>${S().handymen.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.area)}</td><td>${esc(h.rate)}</td><td>★ ${h.rating}</td><td>${h.jobs}</td><td>${h.status === 'Available' ? pill('active').replace('Active', 'Available') : `<span class="pill-s s-contacted">${esc(h.status)}</span>`}</td><td>${esc(h.phone)}</td></tr>`).join('')}</tbody></table></div>
-    <div class="panel2"><h3>How the handyman program works</h3><ol style="margin:0;padding-left:1.2rem;font-size:.92rem;line-height:1.7"><li>Customer picks "Delivered + handyman assembly" in the designer.</li><li>You assign the nearest available handyman when you book delivery.</li><li>Handyman gets the build guide and site notes; customer pays the assembly fee through Shedify.</li><li>After the build, the customer rates the handyman. Ratings show here.</li></ol></div>`;
+  VIEWS.handymen = () => `<div class="view-head"><div><h1>Assembly builders</h1><p>Local builders you send for "Delivered + professional assembly" orders.</p></div><div class="acts"><button class="btn btn-coral btn-sm" data-act="add-builder">+ Add builder</button></div></div>
+    <div class="panel2 tw"><table class="t"><thead><tr><th>Name</th><th>Area</th><th>Rate</th><th>Rating</th><th>Jobs</th><th>Availability</th><th>Phone</th><th></th></tr></thead><tbody>${S().handymen.map((h, hi) => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.area)}</td><td>${esc(h.rate)}</td><td>★ ${h.rating}</td><td>${h.jobs}</td><td>${h.status === 'Available' ? pill('active').replace('Active', 'Available') : `<span class="pill-s s-contacted">${esc(h.status)}</span>`}</td><td>${esc(h.phone)}</td><td><button class="x-btn" title="Remove" data-act="del-builder" data-i="${hi}">×</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:1.4rem">No builders yet. Press <b>+ Add builder</b> to add the first one.</td></tr>'}</tbody></table></div>
+    <div class="panel2"><h3>How assembly works</h3><ol style="margin:0;padding-left:1.2rem;font-size:.92rem;line-height:1.7"><li>The customer picks "Delivered + professional assembly" in the designer. The assembly price is in their quote.</li><li>When you book the delivery, call the nearest available builder from this list.</li><li>Give them the build guide and the site notes from the delivery.</li><li>After the build, update their jobs and rating here.</li></ol></div>`;
 
   /* ---------- NEWSLETTER ---------- */
   let curIssue = null, nlTab = 'issues';
@@ -559,6 +572,9 @@
     switch (a) {
       case 'close-drawer': closeDrawer(); break;
       case 'toast': toast(el.dataset.msg); break;
+      case 'add-builder': miniForm('Add a builder', [['name', 'Name'], ['phone', 'Phone'], ['area', 'Area they cover', 'wide'], ['rate', 'Rate (e.g. $50/hr)'], ['status', 'Availability', '', 'Available']], f => s.handymen.push({ name: f.name, phone: f.phone, area: f.area, rate: f.rate, status: f.status || 'Available', rating: 5, jobs: 0 })); break;
+      case 'del-builder': { const h = s.handymen[+el.dataset.i]; if (h && confirm(`Remove ${h.name}?`)) { s.handymen.splice(+el.dataset.i, 1); Store.save(); rerender(); } break; }
+      case 'add-stock': miniForm('Add a stock item', [['name', 'Item', 'wide'], ['unit', 'Unit (pcs, sheets…)', '', 'pcs'], ['onHand', 'On hand', 'number', 0], ['reorderAt', 'Reorder when below', 'number', 0], ['perShed', 'Used per shed (about)', 'number', 0], ['supplier', 'Supplier']], f => s.inventory.push({ sku: 'ITM-' + Date.now().toString(36).toUpperCase().slice(-4), name: f.name, unit: f.unit || 'pcs', onHand: +f.onHand || 0, reorderAt: +f.reorderAt || 0, perShed: +f.perShed || 0, supplier: f.supplier || '' })); break;
       case 'new-lead': e.preventDefault(); if (!location.hash.startsWith('#leads')) location.hash = '#leads';
         drawer('Add a lead', 'Phone call, walk-in, Marketplace message…', `<form id="lform" class="form-grid"><div class="full"><label>Name</label><input name="name" required></div><div><label>Phone</label><input name="phone"></div><div><label>Email</label><input name="email" type="email"></div><div><label>Town</label><input name="town"></div><div><label>Source</label><select name="source"><option>Facebook Marketplace</option><option>Walk-in / phone</option><option>Google Ads</option><option>Kijiji</option><option>Referral</option><option>Website configurator</option></select></div><div class="full"><label>Interested in</label><select name="model">${JPF.MODELS.map(m => `<option value="${m.id}">${m.name} ${m.width}×${m.depth}</option>`).join('')}</select></div><div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div><div class="full"><button class="btn btn-coral btn-block">Save lead</button></div></form>`);
         $('#lform').addEventListener('submit', ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); const m = JPF.MODELS.find(x => x.id === f.model); Store.addLead({ name: f.name, phone: f.phone, email: f.email, town: f.town, km: 0, source: f.source, interest: `${m.name} ${m.width}×${m.depth}`, value: m.price, design: Object.assign({}, m), notes: f.notes ? [{ at: now(), text: f.notes }] : [] }); closeDrawer(); rerender(); toast('Lead added'); });
@@ -568,12 +584,12 @@
       case 'lead-won': { const l = leadById(id); convertLead(l); closeDrawer(); location.hash = '#customers'; break; }
       case 'open-quote': openQuote(id); break;
       case 'new-quote': newQuoteForm(null); break;
-      case 'quote-send': { const q = s.quotes.find(x => x.id === id); q.status = 'sent'; q.expires = new Date(Date.now() + 30 * 864e5).toISOString(); Store.save(); Store.log(`Quote ${q.id} sent to ${q.name}`); rerender(); openQuote(id); toast(`Quote ${q.id} marked as sent to ${q.name}.`); break; }
+      case 'quote-send': { const q = s.quotes.find(x => x.id === id); const lw = s.leads.find(x => x.name === q.name) || { name: q.name }; const qt = JPF.quote(q.design); const msg = `Hi ${q.name.split(' ')[0]}, here is your Shedify quote ${q.id}.\n\n${q.model}\nDelivered price: ${money(qt.total)} (before tax)\nDeposit to book your build slot (30%): ${money(qt.total * .3)}\n\nThis price is good for 30 days. Reply here and we'll book you in.\n\n${S().settings.owner || 'Peter'}, Shedify`; if (!sendVia(el.dataset.via || 'log', lw, `Your Shedify quote ${q.id}`, msg)) break; q.status = 'sent'; q.expires = new Date(Date.now() + 30 * 864e5).toISOString(); Store.save(); Store.log(`Quote ${q.id} sent to ${q.name}`); rerender(); openQuote(id); toast(`Quote ${q.id} marked as sent.`); break; }
       case 'quote-accept': { const q = s.quotes.find(x => x.id === id); q.status = 'accepted'; const total = JPF.quote(q.design).total; let c = s.customers.find(x => x.name === q.name); if (!c) { const l = s.leads.find(x => x.name === q.name) || {}; c = { id: Store.nextId('C', 'customers'), name: q.name, email: l.email || '', phone: l.phone || '', town: l.town || '', km: q.design.km || 0, model: q.model, design: q.design, total, deposit: Math.round(total * .3), paid: Math.round(total * .3), stage: 0, tier: JPF.PRICING.tiers[q.design.tier || 'delivered'].name, since: now(), updates: [] }; s.customers.unshift(c); if (l.id) l.status = 'won'; addUpdate(c, 0, TEMPLATES[0]); } Store.save(); rerender(); closeDrawer(); toast(`${q.name}'s order is in the production queue.`); break; }
       case 'quote-pdf': toast('In the live version this downloads a branded PDF quote.'); break;
       case 'pick-cust': curCust = id; location.hash = '#customers/' + id; break;
       case 'advance': { const c = custById(id); const ns = Math.min(6, c.stage + 1); if (ns === 4 && !s.deliveries.find(d => d.customerId === c.id && d.status !== 'delivered')) { schedForm(c.id); break; } addUpdate(c, ns, TEMPLATES[ns], ns === 2 || ns === 3); rerender(); toast(`${c.name} moved to "${STAGES[ns]}". Update emailed.`); break; }
-      case 'send-update': { const c = custById(id); const st = +$('#u-stage').value; addUpdate(c, st, $('#u-text').value, $('#u-photo').checked); c.updates[c.updates.length - 1].sms = $('#u-sms').checked; Store.save(); rerender(); toast(`Update sent to ${c.name}${$('#u-sms') ? '' : ''}.`); break; }
+      case 'send-update': { const c = custById(id); const st = +$('#u-stage').value; const txt = $('#u-text').value; const via = el.dataset.via; if (!sendVia(via, c, `Your Shedify shed: ${STAGES[st]}`, txt)) break; addUpdate(c, st, txt, false, via); rerender(); toast(via === 'log' ? 'Update logged' : `Update ready to send to ${c.name}. It's in their history.`); break; }
       case 'record-pay': { const c = custById(id); const amt = Math.round(prompt(`Payment received from ${c.name} (owing ${money(c.total - c.paid)}):`, c.total - c.paid) || 0); if (amt > 0) { c.paid += amt; Store.save(); Store.log(`Payment ${money(amt)} from ${c.name}`); rerender(); toast(`Recorded ${money(amt)}`); } break; }
       case 'cutlist': { const c = custById(id); drawer('Cut list & materials', `${esc(c.name)} · ${esc(c.model)}`, `<div class="art-box">${thumb(c.design)}</div><table class="t"><thead><tr><th>Item</th><th>Unit</th><th>Qty</th></tr></thead><tbody>${bom(c.design).map(r => `<tr><td>${esc(r[0])}</td><td class="src">${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table><p class="note">Rough take-off generated from the design. Peter's real cut lists per model would replace these formulas.</p><div class="btn-row"><button class="btn btn-navy btn-sm" onclick="window.print()">Print</button></div>`); break; }
       case 'portal': portal(custById(id)); break;
@@ -591,7 +607,7 @@
       case 'del-sec': { const iss = s.issues.find(x => x.id === curIssue); iss.sections.splice(+el.dataset.i, 1); Store.save(); rerender(); break; }
       case 'test-issue': toast('Sending emails from the CRM comes in a later update.'); break;
       case 'sched-issue': { const iss = s.issues.find(x => x.id === curIssue); iss.status = 'scheduled'; Store.save(); Store.log(`Newsletter "${iss.title}" scheduled for ${iss.sendDate}`); rerender(); toast(`Scheduled for ${iss.sendDate}`); break; }
-      case 'send-issue': { const iss = s.issues.find(x => x.id === curIssue); const n = s.subscribers.filter(x => x.status === 'active').length; iss.status = 'sent'; iss.sendDate = new Date().toISOString().slice(0, 10); iss.stats = null; Store.save(); Store.log(`Newsletter "${iss.title}" sent to ${n} subscribers`); rerender(); toast(`Marked as sent to ${n} subscribers. (Sending straight from the CRM comes in a later update.)`); break; }
+      case 'send-issue': { const iss = s.issues.find(x => x.id === curIssue); const n = s.subscribers.filter(x => x.status === 'active').length; iss.status = 'sent'; iss.sendDate = new Date().toISOString().slice(0, 10); iss.stats = null; Store.save(); Store.log(`Newsletter "${iss.title}" sent to ${n} subscribers`); rerender(); toast(`Marked as sent. To email it now, export the subscriber list (CSV) and send it from your email tool.`); break; }
       case 'add-sub': { const v = $('#new-sub').value.trim(); if (v) { Store.addSubscriber(v, 'Added by Peter'); rerender(); toast('Subscriber added'); } break; }
       case 'export-subs': { const csv = 'email,name,source,joined,status\n' + s.subscribers.map(x => [x.email, x.name, x.source, x.joined.slice(0, 10), x.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); aEl.download = 'shedify-subscribers.csv'; aEl.click(); break; }
       case 'save-prices': { document.querySelectorAll('[data-price]').forEach(i => { const m = JPF.MODELS.find(x => x.id === i.dataset.price); const v = +i.value; if (v && v !== JPF.quote(m).total) s.priceOverrides[m.id] = v; else delete s.priceOverrides[m.id]; }); Store.save(); toast('Prices saved. The website catalog now shows them.'); break; }

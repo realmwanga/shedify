@@ -19,3 +19,4 @@ Options -Indexes
 <Files ".ftp-deploy-sync-state.json">
   Require all denied
 </Files>
+ErrorDocument 404 /404.html

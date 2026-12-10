@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build it together · Shedify</title>
+<meta name="description" content="A Shedify shed is a weekend project for you and someone you love. Pre-cut, numbered pieces, a picture-by-picture guide and help from Peter.">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="family">
+<div id="site-header"></div>
+
+<div class="page-hero"><div class="container">
+  <span class="eyebrow">Build it together</span>
+  <h1>More than a shed. A weekend you'll <span class="script">remember.</span></h1>
+  <p class="lead">A pre-built shed arrives finished. A Shedify shed arrives as a project. Every kit is designed so a parent and a teenager, or two friends, can build it with ordinary tools.</p>
+</div></div>
+
+<section><div class="container family-v3">
+  <div>
+    <h2>Made for first-time builders</h2>
+    <ul class="checklist">
+      <li>Every piece pre-cut and numbered. No guessing, no waste.</li>
+      <li>A picture-by-picture guide written for first-time builders.</li>
+      <li>Ordinary tools: a drill, a circular saw, a level and a tape.</li>
+      <li>Phone or video help from Peter if you get stuck.</li>
+    </ul>
+    <div class="timeline">
+      <div><b>Saturday morning</b>Floor deck on the skids</div>
+      <div><b>Saturday afternoon</b>Stand the walls</div>
+      <div><b>Sunday</b>Roof, doors and trim. Done.</div>
+    </div>
+    <p class="muted" style="font-size:.9rem">Kits up to about 10×10 take one weekend for two people. Bigger kits take two.</p>
+  </div>
+  <div class="family-card"><div id="framing"></div></div>
+</div></section>
+
+<section class="sand"><div class="container">
+  <div class="center-head"><h2>What's in the kit</h2></div>
+  <ul class="kit-grid">
+    <li>Pre-cut, numbered framing</li><li>Floor system and treated skids</li><li>Primed siding panels</li><li>Roof framing and sheathing</li>
+    <li>Shingles or metal roofing</li><li>Doors, hinges and hardware</li><li>Windows</li><li>Picture-by-picture build guide</li>
+  </ul>
+  <p class="center muted" style="margin-top:1.4rem">Not up for building? <a href="save.html">Add professional assembly</a> instead.</p>
+</div></section>
+
+<section class="news"><div class="container"><div class="news-box">
+  <span class="eyebrow">Monthly tips</span>
+  <h2>Peter's shed tips, once a month</h2>
+  <p class="lead">Foundations, winter prep, tool lists and build-day plans. One email on the first Tuesday of each month.</p>
+  <form class="inline-form" data-newsletter><input type="email" required placeholder="Your email address" aria-label="Your email address"><button class="btn btn-coral">Send me tips</button></form>
+  <p class="muted" style="font-size:.85rem;margin-top:.8rem">No spam. Unsubscribe any time.</p>
+</div></div></section>
+
+
+<section class="cta-band"><div class="container cta-inner">
+  <div><h2>Pick the shed you'll build together.</h2><p>Design it in 3D, or start from a weekend-sized kit.</p></div>
+  <div class="cta-btns"><a class="btn btn-coral btn-lg" href="design.html">Start designing →</a><a class="btn btn-ghost" href="#" data-quote>Get a quote</a></div>
+</div></section>
+
+<div id="site-footer"></div>
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/vendor/OrbitControls.js"></script>
+<script src="assets/js/vendor/RoomEnvironment.js"></script>
+<script src="assets/js/sheds.js"></script>
+<script src="assets/js/shed3d.js"></script>
+<script src="assets/js/shedcore.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  if (window.JPF3D && JPF3D.supported) document.getElementById('framing').innerHTML = `<img class="shed-img" alt="A shed kit's framing, partly built" src="${JPF3D.image({ style: 'gable', width: 10, depth: 12, wall: 'clay', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 1 }, { framing: true, w: 720, h: 540, az: 0.7, el: 0.28 })}">`;
+  else document.getElementById('framing').innerHTML = JPF.drawFraming();
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@
 <div class="config">
   <div class="stage">
     <div class="stage-top">
+      <a class="back-pill" href="index.html" data-back><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
       <div class="seg" id="view"><button data-v="3d" class="on">3D view</button><button data-v="plan">Floor plan</button></div>
       <div class="seg"><button id="share">Copy link</button><button id="save">Save</button></div>
     </div>
@@ -163,7 +164,7 @@
     document.getElementById('tiers').innerHTML = [
       ['kit', 'Kit only', 'Pick up the bundle from our shop with your own trailer.'],
       ['delivered', 'Kit + trailer delivery', 'We deliver and unload on your site. You build it.'],
-      ['assembled', 'Delivered + handyman assembly', 'A trusted local handyman builds it for you.']
+      ['assembled', 'Delivered + professional assembly', 'An experienced local builder puts it up for you.']
     ].map(([k, n, d]) => `<label class="tier ${S.tier === k ? 'on' : ''}"><input type="radio" name="tier" value="${k}" ${S.tier === k ? 'checked' : ''}><b>${n}</b><small>${d}</small></label>`).join('');
     document.querySelectorAll('[data-t]').forEach(i => { i.checked = !!S[i.dataset.t]; i.disabled = i.dataset.t === 'frontWindows' && !L.frontFits; });
     document.getElementById('sw').textContent = S.sideWindows;
