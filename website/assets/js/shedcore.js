@@ -49,7 +49,7 @@
       ['Windows', meas.windows ? `${meas.windows}${c.shutters ? ' with shutters' : ''}` : 'None'],
       ['Colours', `${JPF.colorName('walls', c.wall)} walls, ${JPF.colorName('trim', c.trim)} trim, ${JPF.colorName('roof', c.roof)} roof`],
       ['Extras', ex.length ? ex.join(', ') : 'None'],
-      ['Delivery', { kit: 'Pick up from the shop', delivered: 'Trailer delivery', assembled: 'Delivery + handyman assembly' }[c.tier || 'delivered'] + (c.town ? ` to ${c.town}` : '')]
+      ['Delivery', { kit: 'Pick up from the shop', delivered: 'Trailer delivery', assembled: 'Delivery + professional assembly' }[c.tier || 'delivered'] + (c.town ? ` to ${c.town}` : '')]
     ];
   };
 })(window);

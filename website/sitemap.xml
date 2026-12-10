@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://shedifykits.com/</loc></url>
-  <url><loc>https://shedifykits.com/catalog.html</loc></url>
   <url><loc>https://shedifykits.com/design.html</loc></url>
+  <url><loc>https://shedifykits.com/catalog.html</loc></url>
+  <url><loc>https://shedifykits.com/save.html</loc></url>
+  <url><loc>https://shedifykits.com/about.html</loc></url>
+  <url><loc>https://shedifykits.com/family.html</loc></url>
+  <url><loc>https://shedifykits.com/faq.html</loc></url>
 </urlset>

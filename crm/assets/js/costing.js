@@ -112,7 +112,7 @@
       { label: `Markup (${st.markup}%)`, amt: Math.round(markup) }
     ];
     if (tier !== 'kit') lines.push({ label: delivery ? `Trailer delivery (${km} km)` : `Trailer delivery (free within ${st.freeKm} km)`, amt: Math.round(delivery) });
-    if (assembly) lines.push({ label: 'Handyman assembly on site', amt: Math.round(assembly) });
+    if (assembly) lines.push({ label: 'Professional assembly on site', amt: Math.round(assembly) });
     return { items, meas, hours, materials, labour, markup, delivery, assembly, cost, profit: total - cost - delivery - assembly, total, lines, sqft: meas.floor };
   };
 
