@@ -4,7 +4,7 @@
 (function (global) {
   const CFG = global.SHEDIFY || {};
   const base = () => String(CFG.CRM_URL || '').replace(/\/$/, '');
-  const CKEY = 'shedify_contact';
+  const CKEY = 'shedify_contact_2';
   let contact = Object.assign({}, CFG.contact || {});
   try { Object.assign(contact, JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) {}
 

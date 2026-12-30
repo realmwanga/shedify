@@ -109,7 +109,7 @@
     'Your kit is on the saw! Every piece is being cut and numbered to match your build guide.',
     'Your kit is bundled, wrapped and ready to roll. We\'ll call to book delivery.',
     'Delivery is booked. Please make sure the trailer can back up close to your pad.',
-    'Delivered and unloaded! Your build guide is taped to the top of the bundle. Call Peter any time with questions.',
+    'Delivered and unloaded! Your build guide is taped to the top of the bundle. Call Pete Fehr any time with questions.',
     'Congratulations on finishing your shed! Send us a photo of the build crew and we\'ll feature you.'
   ];
 
@@ -134,7 +134,7 @@
     ];
     const srcCount = {}; s.leads.forEach(l => srcCount[l.source] = (srcCount[l.source] || 0) + 1);
     const maxSrc = Math.max(...Object.values(srcCount));
-    return `<div class="view-head"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : 'afternoon'}, Peter</h1><p>Here's what's happening across Shedify today.</p></div><div class="acts"><a class="btn btn-ghost btn-sm" href="#leads" data-act="new-lead">+ Add lead</a><a class="btn btn-coral btn-sm" href="#customers">Send a progress update</a></div></div>
+    return `<div class="view-head"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : 'afternoon'}, Pete</h1><p>Here's what's happening across Shedify today.</p></div><div class="acts"><a class="btn btn-ghost btn-sm" href="#leads" data-act="new-lead">+ Add lead</a><a class="btn btn-coral btn-sm" href="#customers">Send a progress update</a></div></div>
     <div class="kpis">
       <div class="kpi"><div class="l">New leads</div><div class="v">${s.leads.filter(l => l.status === 'new').length}</div><div class="d">${s.leads.filter(l => Date.now() - D(l.created) < 7 * 864e5).length} this week</div></div>
       <div class="kpi"><div class="l">Open pipeline</div><div class="v">${money(pipeline)}</div><div class="d">${open.length} open leads</div></div>
@@ -210,7 +210,7 @@
   }
   function convertLead(l, silent) {
     if (S().customers.find(c => c.email === l.email)) { if (!silent) toast('Already a customer'); return; }
-    const d = Object.assign({ style: 'gable', width: 8, depth: 10, wall: 'barnred', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 1 }, l.design || {});
+    const d = Object.assign({ style: 'gable', width: 8, depth: 10, wall: 'darkbrown', trim: 'natural', roof: 'black', door: 'double', sideWindows: 0 }, l.design || {});
     const total = lq(l) || JPF.quote(d).total;
     const c = { id: Store.nextId('C', 'customers'), name: l.name, email: l.email, phone: l.phone, town: l.town, km: l.km || 0, model: l.interest, design: d, total, deposit: Math.round(total * 0.3), paid: 0, stage: 0, tier: 'Kit + trailer delivery', since: now(), updates: [] };
     S().customers.unshift(c); l.status = 'won'; Store.save(); Store.log(`New customer: ${l.name}`);
@@ -232,13 +232,13 @@
   }
 
   /* ---------- MATERIALS & COSTING (v1.2: calm list, one-click editing, bulk price updates) ---------- */
-  const matTest = { style: 'gable', width: 10, depth: 12, door: 'double', sideWindows: 2, frontWindows: false, shutters: false, roof: 'charcoal', wall: 'navy', trim: 'white', tier: 'delivered', km: 0, ramp: false, loft: false, shelving: false, workbench: false, floorUpgrade: false, factoryPaint: false };
+  const matTest = { style: 'gable', width: 8, depth: 10, door: 'double', doorWindow: false, sideWindows: 0, frontWindows: false, shutters: false, roof: 'black', wall: 'darkbrown', trim: 'natural', tier: 'delivered', km: 0, ramp: false, loft: false, shelving: false, workbench: false, floorUpgrade: false, factoryPaint: false };
   const book = () => { const s = S(); if (!s.costing || !s.costing.materials) { s.costing = JSON.parse(JSON.stringify(JPF.COSTING_DEFAULT)); Store.save(); } return s.costing; };
   const MAT_GROUPS = [
     ['base', 'Floor & base', ['length', 'floor', 'floorUp']],
     ['walls', 'Walls & framing', ['perim', 'wall', 'paint']],
     ['roof', 'Roof', ['roof', 'roofShingle', 'roofMetal']],
-    ['openings', 'Doors & windows', ['window', 'shutters', 'doorSingle', 'doorDouble', 'doorBarn', 'doorGarage']],
+    ['openings', 'Doors & windows', ['window', 'shutters', 'doorSingle', 'doorDouble', 'doorBarn', 'doorGarage', 'doorWindow']],
     ['extras', 'Add-ons', ['loft', 'ramp', 'shelving', 'workbench']],
     ['kit', 'Every kit', ['each']]
   ];
@@ -283,11 +283,11 @@
         <div class="pc-ctl">
           <div class="pc-sel"><label>Style<select data-t="style">${opt(Object.entries(JPF.STYLES).map(([k, v]) => [k, v.name]), T.style)}</select></label>
           <label>Size<span class="pc-size"><select data-t="width">${opt(JPF.SIZES.widths.map(w => [w, w + '′']), T.width)}</select>×<select data-t="depth">${opt(JPF.SIZES.depths.map(w => [w, w + '′']), T.depth)}</select></span></label>
-          <label>Door<select data-t="door">${opt(Object.entries(JPF.DOOR_NAMES).map(([k, v]) => [k, v.split(' (')[0]]), T.door)}</select></label>
-          <label>Windows<select data-t="sideWindows">${opt([0, 1, 2, 3, 4, 5].map(n => [n, n]), T.sideWindows)}</select></label>
+          <label>Door<select data-t="door">${opt(JPF.DOORS.map(k => [k, JPF.DOOR_NAMES[k].split(' (')[0]]), T.door)}</select></label>
+          <label>Windows<select data-t="sideWindows">${opt([0, 1, 2, 3].map(n => [n, n]), T.sideWindows)}</select></label>
           <label>Roof<select data-t="roof">${opt(JPF.COLORS.roof.map(r => [r.id, r.name]), T.roof)}</select></label>
           <label>Service<select data-t="tier">${opt([['kit', 'Pick up'], ['delivered', 'Delivered'], ['assembled', 'Delivered + assembly']], T.tier)}</select></label></div>
-          <div class="tgls">${chip('frontWindows', 'Front windows')}${chip('shutters', 'Shutters')}${chip('ramp', 'Ramp')}${chip('loft', 'Loft')}${chip('shelving', 'Shelving')}${chip('workbench', 'Workbench')}${chip('floorUpgrade', 'T&amp;G floor')}${chip('factoryPaint', 'Paint')}</div>
+          <div class="tgls">${chip('doorWindow', 'Door window')}${chip('shutters', 'Shutters')}${chip('ramp', 'Ramp')}${chip('loft', 'Loft')}${chip('shelving', 'Shelving')}${chip('workbench', 'Workbench')}${chip('floorUpgrade', 'T&amp;G floor')}${chip('factoryPaint', 'Paint')}</div>
         </div>
       </div>
       <div class="pc-right">
@@ -477,7 +477,7 @@
       <div class="tracker">${STAGES.map((st, i) => `<div class="st ${i <= c.stage ? 'done' : ''} ${i === c.stage ? 'cur' : ''}">${st}</div>`).join('')}</div>
       ${c.updates.slice().reverse().slice(0, 3).map(u => `<h4>${STAGES[u.stage]} · ${fmt(u.at)}</h4><p style="margin:0">${esc(u.text)}</p>`).join('')}
       <p style="margin-top:1rem"><b>Balance on delivery:</b> ${money(c.total - c.paid)}</p></div>
-      <div class="ef">Questions? Call Peter at (204) 555-0100 · Shedify</div></div>`);
+      <div class="ef">Questions? Call Pete Fehr at ${esc(S().settings.phone || '431-887-2755')} · Shedify</div></div>`);
   }
 
   /* ---------- PRODUCTION ---------- */
@@ -582,7 +582,7 @@
   };
   function emailHTML(iss) {
     return `<div class="email"><div class="eh"><img src="assets/img/logo-white.png" alt="Shedify"><span>Shed tips · ${new Date(iss.month + '-15').toLocaleDateString('en-CA', { month: 'long' })}</span></div>
-      <div class="hero-e"><div style="font-family:var(--script);color:var(--coral);font-size:1.6rem;line-height:1">Peter's tips &amp; tricks</div><h2>${esc(iss.title)}</h2><div class="muted" style="font-size:.88rem">${esc(iss.preheader)}</div></div>
+      <div class="hero-e"><div style="font-family:var(--script);color:var(--coral);font-size:1.6rem;line-height:1">Pete Fehr's tips &amp; tricks</div><h2>${esc(iss.title)}</h2><div class="muted" style="font-size:.88rem">${esc(iss.preheader)}</div></div>
       <div class="eb">${iss.sections.map(s => `<h4>${esc(s.h)}</h4><p style="margin:0">${esc(s.body)}</p>`).join('')}
       <div style="background:var(--sand);border-radius:10px;padding:1rem;margin-top:1.2rem;text-align:center"><b style="color:var(--navy)">Planning a shed this year?</b><br><span style="font-size:.85rem" class="muted">Design yours and get a delivered price in 2 minutes.</span><br><span class="btn btn-coral btn-sm" style="margin-top:.6rem">Design my shed</span></div></div>
       <div class="ef">Shedify · Southern Manitoba · You're getting this because you signed up for shed tips.<br><u>Unsubscribe</u></div></div>`;
@@ -629,7 +629,7 @@
   VIEWS.settings = () => { const st = S().settings; return `<div class="view-head"><div><h1>Settings</h1><p>Business details shown on shedifykits.com and used in emails.</p></div></div>
     <div class="cols"><div class="panel2"><form id="sform" class="form-grid">
       ${[['business', 'Business name'], ['owner', 'Owner'], ['phone', 'Phone (shown on the website)'], ['email', 'Email (shown on the website)'], ['base', 'Service area (shown on the website)'], ['sendDay', 'Newsletter send day']].map(([k, n]) => `<div class="${k === 'base' || k === 'sendDay' ? 'full' : ''}"><label>${n}</label><input name="${k}" value="${esc(st[k])}"></div>`).join('')}
-      <div class="full"><label>Business WhatsApp number (customers' designs go here)</label><input name="whatsapp" value="${esc(st.whatsapp || '')}" placeholder="12045550100"><div class="src">Country code + number, digits only, e.g. 12045550100.</div></div>
+      <div class="full"><label>Business WhatsApp number (customers' designs go here)</label><input name="whatsapp" value="${esc(st.whatsapp || '')}" placeholder="14317379930"><div class="src">Country code + number, digits only, e.g. 14317379930.</div></div>
       <div class="full"><label>Email me new quote requests at</label><input name="notifyEmail" type="email" value="${esc(st.notifyEmail || '')}" placeholder="pete@example.com"><div class="src">Leave blank for no email alerts. Check your spam folder for the first one.</div></div>
       <div class="full"><label>Website address</label><input name="siteUrl" value="${esc(st.siteUrl || '')}" placeholder="https://shedifykits.com"></div>
       <div class="full"><button class="btn btn-navy">Save settings</button></div></form></div>
@@ -672,7 +672,7 @@
       case 'del-builder': { const h = s.handymen[+el.dataset.i]; if (h && confirm(`Remove ${h.name}?`)) { s.handymen.splice(+el.dataset.i, 1); Store.save(); rerender(); } break; }
       case 'add-stock': miniForm('Add a stock item', [['name', 'Item', 'wide'], ['unit', 'Unit (pcs, sheets…)', '', 'pcs'], ['onHand', 'On hand', 'number', 0], ['reorderAt', 'Reorder when below', 'number', 0], ['perShed', 'Used per shed (about)', 'number', 0], ['supplier', 'Supplier']], f => s.inventory.push({ sku: 'ITM-' + Date.now().toString(36).toUpperCase().slice(-4), name: f.name, unit: f.unit || 'pcs', onHand: +f.onHand || 0, reorderAt: +f.reorderAt || 0, perShed: +f.perShed || 0, supplier: f.supplier || '' })); break;
       case 'new-lead': e.preventDefault(); if (!location.hash.startsWith('#leads')) location.hash = '#leads';
-        drawer('Add a lead', 'Phone call, walk-in, Marketplace message…', `<form id="lform" class="form-grid"><div class="full"><label>Name</label><input name="name" required></div><div><label>Phone</label><input name="phone"></div><div><label>Email</label><input name="email" type="email"></div><div><label>Town</label><input name="town"></div><div><label>Source</label><select name="source"><option>Facebook Marketplace</option><option>Walk-in / phone</option><option>Google Ads</option><option>Kijiji</option><option>Referral</option><option>Website configurator</option></select></div><div class="full"><label>Interested in</label><select name="model">${JPF.MODELS.map(m => `<option value="${m.id}">${m.name} ${m.width}×${m.depth}</option>`).join('')}</select></div><div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div><div class="full"><button class="btn btn-coral btn-block">Save lead</button></div></form>`);
+        drawer('Add a lead', 'Phone call, walk-in, Marketplace message…', `<form id="lform" class="form-grid"><div class="full"><label>Name</label><input name="name" required></div><div><label>Phone</label><input name="phone"></div><div><label>Email</label><input name="email" type="email"></div><div><label>Town</label><input name="town"></div><div><label>Source</label><select name="source"><option>Facebook Marketplace</option><option>Walk-in / phone</option><option>Google Ads</option><option>Facebook Ads</option><option>Kijiji</option><option>Referral</option><option>Website configurator</option></select></div><div class="full"><label>Interested in</label><select name="model">${JPF.MODELS.map(m => `<option value="${m.id}">${m.name} ${m.width}×${m.depth}</option>`).join('')}</select></div><div class="full"><label>Notes</label><textarea name="notes" rows="2"></textarea></div><div class="full"><button class="btn btn-coral btn-block">Save lead</button></div></form>`);
         $('#lform').addEventListener('submit', ev => { ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)); const m = JPF.MODELS.find(x => x.id === f.model); Store.addLead({ name: f.name, phone: f.phone, email: f.email, town: f.town, km: 0, source: f.source, interest: `${m.name} ${m.width}×${m.depth}`, value: m.price, design: Object.assign({}, m), notes: f.notes ? [{ at: now(), text: f.notes }] : [] }); closeDrawer(); rerender(); toast('Lead added'); });
         break;
       case 'lead-note': { const l = leadById(id); const t = $('#note-text').value.trim(); if (!t) return; l.notes.push({ at: now(), text: t }); Store.save(); openLead(id); break; }
@@ -680,14 +680,14 @@
       case 'lead-won': { const l = leadById(id); convertLead(l); closeDrawer(); location.hash = '#customers'; break; }
       case 'open-quote': openQuote(id); break;
       case 'new-quote': newQuoteForm(null); break;
-      case 'quote-send': { const q = s.quotes.find(x => x.id === id); const lw = s.leads.find(x => x.name === q.name) || { name: q.name }; const qt = JPF.quote(q.design); const msg = `Hi ${q.name.split(' ')[0]}, here is your Shedify quote ${q.id}.\n\n${q.model}\nDelivered price: ${money(qt.total)} (before tax)\nDeposit to book your build slot (30%): ${money(qt.total * .3)}\n\nThis price is good for 30 days. Reply here and we'll book you in.\n\n${S().settings.owner || 'Peter'}, Shedify`; if (!sendVia(el.dataset.via || 'log', lw, `Your Shedify quote ${q.id}`, msg)) break; q.status = 'sent'; q.expires = new Date(Date.now() + 30 * 864e5).toISOString(); Store.save(); Store.log(`Quote ${q.id} sent to ${q.name}`); rerender(); openQuote(id); toast(`Quote ${q.id} marked as sent.`); break; }
+      case 'quote-send': { const q = s.quotes.find(x => x.id === id); const lw = s.leads.find(x => x.name === q.name) || { name: q.name }; const qt = JPF.quote(q.design); const msg = `Hi ${q.name.split(' ')[0]}, here is your Shedify quote ${q.id}.\n\n${q.model}\nDelivered price: ${money(qt.total)} (before tax)\nDeposit to book your build slot (30%): ${money(qt.total * .3)}\n\nThis price is good for 30 days. Reply here and we'll book you in.\n\n${S().settings.owner || 'Pete Fehr'}, Shedify`; if (!sendVia(el.dataset.via || 'log', lw, `Your Shedify quote ${q.id}`, msg)) break; q.status = 'sent'; q.expires = new Date(Date.now() + 30 * 864e5).toISOString(); Store.save(); Store.log(`Quote ${q.id} sent to ${q.name}`); rerender(); openQuote(id); toast(`Quote ${q.id} marked as sent.`); break; }
       case 'quote-accept': { const q = s.quotes.find(x => x.id === id); q.status = 'accepted'; const total = JPF.quote(q.design).total; let c = s.customers.find(x => x.name === q.name); if (!c) { const l = s.leads.find(x => x.name === q.name) || {}; c = { id: Store.nextId('C', 'customers'), name: q.name, email: l.email || '', phone: l.phone || '', town: l.town || '', km: q.design.km || 0, model: q.model, design: q.design, total, deposit: Math.round(total * .3), paid: Math.round(total * .3), stage: 0, tier: JPF.PRICING.tiers[q.design.tier || 'delivered'].name, since: now(), updates: [] }; s.customers.unshift(c); if (l.id) l.status = 'won'; addUpdate(c, 0, TEMPLATES[0]); } Store.save(); rerender(); closeDrawer(); toast(`${q.name}'s order is in the production queue.`); break; }
       case 'quote-pdf': toast('In the live version this downloads a branded PDF quote.'); break;
       case 'pick-cust': curCust = id; location.hash = '#customers/' + id; break;
       case 'advance': { const c = custById(id); const ns = Math.min(6, c.stage + 1); if (ns === 4 && !s.deliveries.find(d => d.customerId === c.id && d.status !== 'delivered')) { schedForm(c.id); break; } addUpdate(c, ns, TEMPLATES[ns], ns === 2 || ns === 3); rerender(); toast(`${c.name} moved to "${STAGES[ns]}". Update emailed.`); break; }
       case 'send-update': { const c = custById(id); const st = +$('#u-stage').value; const txt = $('#u-text').value; const via = el.dataset.via; if (!sendVia(via, c, `Your Shedify shed: ${STAGES[st]}`, txt)) break; addUpdate(c, st, txt, false, via); rerender(); toast(via === 'log' ? 'Update logged' : `Update ready to send to ${c.name}. It's in their history.`); break; }
       case 'record-pay': { const c = custById(id); const amt = Math.round(prompt(`Payment received from ${c.name} (owing ${money(c.total - c.paid)}):`, c.total - c.paid) || 0); if (amt > 0) { c.paid += amt; Store.save(); Store.log(`Payment ${money(amt)} from ${c.name}`); rerender(); toast(`Recorded ${money(amt)}`); } break; }
-      case 'cutlist': { const c = custById(id); drawer('Cut list & materials', `${esc(c.name)} · ${esc(c.model)}`, `<div class="art-box">${thumb(c.design)}</div><table class="t"><thead><tr><th>Item</th><th>Unit</th><th>Qty</th></tr></thead><tbody>${bom(c.design).map(r => `<tr><td>${esc(r[0])}</td><td class="src">${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table><p class="note">Rough take-off generated from the design. Peter's real cut lists per model would replace these formulas.</p><div class="btn-row"><button class="btn btn-navy btn-sm" onclick="window.print()">Print</button></div>`); break; }
+      case 'cutlist': { const c = custById(id); drawer('Cut list & materials', `${esc(c.name)} · ${esc(c.model)}`, `<div class="art-box">${thumb(c.design)}</div><table class="t"><thead><tr><th>Item</th><th>Unit</th><th>Qty</th></tr></thead><tbody>${bom(c.design).map(r => `<tr><td>${esc(r[0])}</td><td class="src">${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table><p class="note">Rough take-off generated from the design. Pete's real cut lists per model would replace these formulas.</p><div class="btn-row"><button class="btn btn-navy btn-sm" onclick="window.print()">Print</button></div>`); break; }
       case 'portal': portal(custById(id)); break;
       case 'reorder': { const i = s.inventory.find(x => x.sku === el.dataset.sku); const qty = Math.max(i.reorderAt * 2 - i.onHand, i.perShed * 4); i.onHand += qty; Store.save(); Store.log(`Purchase order: ${qty} ${i.unit} ${i.name}`); rerender(); toast(`Order of ${qty} ${i.unit} from ${i.supplier} logged and added to stock.`); break; }
       case 'print-board': window.print(); break;
@@ -698,13 +698,13 @@
       case 'delivered': { const d = s.deliveries.find(x => x.id === id); d.status = 'delivered'; const c = custById(d.customerId); if (c) addUpdate(c, 5, TEMPLATES[5], true); Store.save(); closeDrawer(); rerender(); toast(`Delivered! ${d.name} got a "delivered" update and their build guide link.`); break; }
       case 'nl-tab': nlTab = el.dataset.t; rerender(); break;
       case 'pick-issue': curIssue = id; rerender(); break;
-      case 'new-issue': case 'idea': { const i = el.dataset.i; const last = s.issues.map(x => x.month).sort().pop(); const [yy, mm] = last.split('-').map(Number); const nm = new Date(yy, mm, 1); const month = `${nm.getFullYear()}-${String(nm.getMonth() + 1).padStart(2, '0')}`; const title = i != null ? IDEAS[+i] : 'New tips & tricks issue'; const iss = { id: 'N-' + (Math.max(...s.issues.map(x => +x.id.split('-')[1])) + 1), month, title, subject: title, preheader: 'Practical tips from Peter, 20+ years on the tools.', status: 'draft', sendDate: `${month}-02`, stats: null, sections: [{ h: 'The big idea', body: 'Write the main tip here.' }, { h: 'Peter\'s pro tip', body: 'A trick from 20 years on the job.' }, { h: 'Father & son corner', body: 'A small job to do together this month.' }] }; s.issues.push(iss); Store.save(); curIssue = iss.id; nlTab = 'issues'; rerender(); toast('Draft created'); break; }
+      case 'new-issue': case 'idea': { const i = el.dataset.i; const last = s.issues.map(x => x.month).sort().pop(); const [yy, mm] = last.split('-').map(Number); const nm = new Date(yy, mm, 1); const month = `${nm.getFullYear()}-${String(nm.getMonth() + 1).padStart(2, '0')}`; const title = i != null ? IDEAS[+i] : 'New tips & tricks issue'; const iss = { id: 'N-' + (Math.max(...s.issues.map(x => +x.id.split('-')[1])) + 1), month, title, subject: title, preheader: 'Practical tips from Pete Fehr, 20+ years on the tools.', status: 'draft', sendDate: `${month}-02`, stats: null, sections: [{ h: 'The big idea', body: 'Write the main tip here.' }, { h: 'Pete Fehr\'s pro tip', body: 'A trick from 20 years on the job.' }, { h: 'Father & son corner', body: 'A small job to do together this month.' }] }; s.issues.push(iss); Store.save(); curIssue = iss.id; nlTab = 'issues'; rerender(); toast('Draft created'); break; }
       case 'add-sec': { const iss = s.issues.find(x => x.id === curIssue); iss.sections.push({ h: 'New section', body: '' }); Store.save(); rerender(); break; }
       case 'del-sec': { const iss = s.issues.find(x => x.id === curIssue); iss.sections.splice(+el.dataset.i, 1); Store.save(); rerender(); break; }
       case 'test-issue': toast('Sending emails from the CRM comes in a later update.'); break;
       case 'sched-issue': { const iss = s.issues.find(x => x.id === curIssue); iss.status = 'scheduled'; Store.save(); Store.log(`Newsletter "${iss.title}" scheduled for ${iss.sendDate}`); rerender(); toast(`Scheduled for ${iss.sendDate}`); break; }
       case 'send-issue': { const iss = s.issues.find(x => x.id === curIssue); const n = s.subscribers.filter(x => x.status === 'active').length; iss.status = 'sent'; iss.sendDate = new Date().toISOString().slice(0, 10); iss.stats = null; Store.save(); Store.log(`Newsletter "${iss.title}" sent to ${n} subscribers`); rerender(); toast(`Marked as sent. To email it now, export the subscriber list (CSV) and send it from your email tool.`); break; }
-      case 'add-sub': { const v = $('#new-sub').value.trim(); if (v) { Store.addSubscriber(v, 'Added by Peter'); rerender(); toast('Subscriber added'); } break; }
+      case 'add-sub': { const v = $('#new-sub').value.trim(); if (v) { Store.addSubscriber(v, 'Added by Pete'); rerender(); toast('Subscriber added'); } break; }
       case 'export-subs': { const csv = 'email,name,source,joined,status\n' + s.subscribers.map(x => [x.email, x.name, x.source, x.joined.slice(0, 10), x.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); aEl.download = 'shedify-subscribers.csv'; aEl.click(); break; }
       case 'save-prices': { document.querySelectorAll('[data-price]').forEach(i => { const m = JPF.MODELS.find(x => x.id === i.dataset.price); const v = +i.value; if (v && v !== JPF.quote(m).total) s.priceOverrides[m.id] = v; else delete s.priceOverrides[m.id]; }); Store.save(); toast('Prices saved. The website catalog now shows them.'); break; }
       case 'reset-prices': s.priceOverrides = {}; Store.save(); rerender(); toast('Prices reset'); break;
