@@ -1,11 +1,34 @@
 /* Shedify: shed styles, catalog data, pricing and the SVG shed drawing engine.
    Every shed image on the site is drawn by JPF.drawShed(), so the catalog, the
    configurator and the admin all show the same original artwork.
-   ALL PRICES ARE PLACEHOLDERS until Peter confirms them. */
+   ALL PRICES ARE PLACEHOLDERS until Pete Fehr confirms them. */
 (function (global) {
   const JPF = {};
 
+  /* The four shades customers can choose: black, natural and two browns.
+     "legacy" shades are no longer offered; they stay so older leads and orders still show the right colour. */
   JPF.COLORS = {
+    walls: [
+      { id: 'natural', name: 'Natural', hex: '#BC9A6F' },
+      { id: 'lightbrown', name: 'Light Brown', hex: '#875F42' },
+      { id: 'darkbrown', name: 'Dark Brown', hex: '#533A2D' },
+      { id: 'black', name: 'Black', hex: '#2F3033' }
+    ],
+    trim: [
+      { id: 'natural', name: 'Natural', hex: '#C6A67C' },
+      { id: 'lightbrown', name: 'Light Brown', hex: '#875F42' },
+      { id: 'darkbrown', name: 'Dark Brown', hex: '#543A2D' },
+      { id: 'black', name: 'Black', hex: '#2B2C2F' }
+    ],
+    roof: [
+      { id: 'black', name: 'Black Shingle', hex: '#3E3F44', metal: false },
+      { id: 'brown', name: 'Dark Brown Shingle', hex: '#5F493C', metal: false },
+      { id: 'lightbrown', name: 'Light Brown Shingle', hex: '#8E6F56', metal: false },
+      { id: 'blackmetal', name: 'Black Metal', hex: '#34353A', metal: true },
+      { id: 'brownmetal', name: 'Dark Brown Metal', hex: '#54402F', metal: true }
+    ]
+  };
+  JPF.LEGACY_COLORS = {
     walls: [
       { id: 'barnred', name: 'Heritage Red', hex: '#8A4D46' },
       { id: 'navy', name: 'Harbour Navy', hex: '#3B4260' },
@@ -34,21 +57,26 @@
     ]
   };
 
+  JPF.findColor = (group, id) => JPF.COLORS[group].find(c => c.id === id) || JPF.LEGACY_COLORS[group].find(c => c.id === id) || JPF.COLORS[group][0];
+  JPF.colorHex = (group, id) => JPF.findColor(group, id).hex;
+  JPF.colorName = (group, id) => JPF.findColor(group, id).name;
+
   JPF.STYLES = {
     gable: { name: 'Classic Gable', short: 'Gable', blurb: 'The all-rounder. Simple to build, sheds snow, fits any yard.' },
-    cottage: { name: 'Cottage', short: 'Cottage', blurb: 'Gable roof dressed up with windows, shutters and a flower box.' },
+    cottage: { name: 'Cottage', short: 'Cottage', blurb: 'A steeper gable roof with cabin character. Add windows and shutters to dress it up.' },
     barn: { name: 'Gambrel Barn', short: 'Barn', blurb: 'Classic prairie barn roof with loft space overhead.' },
-    modern: { name: 'Modern Lean-To', short: 'Modern', blurb: 'Single-slope roof with clerestory windows. Office, studio or storage.' },
-    workshop: { name: 'Workshop', short: 'Workshop', blurb: 'Taller walls and a roll-up door for the truck-bed, ATV or mower.' },
+    modern: { name: 'Modern Lean-To', short: 'Modern', blurb: 'Clean single-slope roof. Office, studio or storage.' },
+    workshop: { name: 'Workshop', short: 'Workshop', blurb: 'Taller walls with room for a workbench, tools and the mower.' },
     saltbox: { name: 'Saltbox', short: 'Saltbox', blurb: 'Off-centre ridge for a long back slope. Old-farmstead character.' }
   };
 
   JPF.SIZES = {
-    widths: [6, 8, 10, 12],
-    depths: [8, 10, 12, 14, 16, 20]
+    widths: [8],
+    depths: [8, 10, 12]
   };
 
   JPF.DOOR_NAMES = { single: 'Single door', double: 'Double doors', barn: 'Double barn doors (Z-brace)', garage: 'Roll-up garage door' };
+  JPF.DOORS = ['single', 'double', 'barn']; // doors offered now (a roll-up door needs a wider shed; its name stays for older orders)
 
   JPF.money = n => '$' + Math.round(n).toLocaleString('en-CA');
 
@@ -56,23 +84,20 @@
   const M = (id, name, style, width, depth, wall, trim, roof, door, sideWindows, extra) =>
     Object.assign({ id, name, style, width, depth, wall, trim, roof, door, sideWindows, frontWindows: false, shutters: false, ramp: false }, extra || {});
   JPF.MODELS = [
-    M('starter', 'The Starter', 'gable', 6, 8, 'sage', 'white', 'charcoal', 'single', 0, { tags: ['Father & Son Weekend'], blurb: 'Our smallest kit. Mower, bikes and garden tools, done in a Saturday.' }),
-    M('prairie', 'The Prairie', 'gable', 8, 10, 'barnred', 'white', 'charcoal', 'double', 1, { tags: ['Best Seller', 'Father & Son Weekend'], blurb: 'The shed most families start with. Double doors fit the ride-on mower.' }),
-    M('homestead', 'The Homestead', 'gable', 10, 12, 'charcoal', 'white', 'black', 'double', 2, { ramp: true, tags: ['Best Seller'], blurb: 'Room for the mower, snowblower and a workbench along the back wall.' }),
-    M('birchwood', 'The Birchwood', 'cottage', 10, 12, 'cream', 'navy', 'weathered', 'single', 1, { frontWindows: true, shutters: true, tags: ['Father & Son Weekend'], blurb: 'A garden cottage with windows either side of the door and a flower box.' }),
-    M('lakeside', 'The Lakeside', 'cottage', 10, 14, 'navy', 'white', 'charcoal', 'double', 2, { frontWindows: true, shutters: true, tags: ['New'], blurb: 'Cabin-at-the-lake looks. Storage, bunkie or she-shed.' }),
-    M('redriver', 'The Red River', 'barn', 10, 16, 'barnred', 'white', 'weathered', 'barn', 2, { loft: true, tags: ['Best Seller'], blurb: 'The classic red barn with a storage loft up top.' }),
-    M('assiniboine', 'The Assiniboine', 'barn', 12, 16, 'forest', 'cream', 'charcoal', 'barn', 2, { loft: true, ramp: true, blurb: 'Full-size barn with loft, ramp and room for the ATV.' }),
-    M('kildonan', 'The Kildonan', 'modern', 8, 10, 'charcoal', 'black', 'black', 'single', 0, { tags: ['New'], blurb: 'Clean single-slope design with clerestory windows for daylight.' }),
-    M('crescent', 'The Crescent Studio', 'modern', 10, 12, 'cedar', 'black', 'navymetal', 'double', 1, { floorUpgrade: true, blurb: 'Backyard office or art studio. Lots of light, metal roof.' }),
-    M('tradesman', 'The Tradesman', 'workshop', 12, 16, 'pewter', 'white', 'charcoal', 'garage', 2, { workbench: true, blurb: 'Roll-up door, taller walls and a built-in workbench.' }),
-    M('foreman', 'The Foreman', 'workshop', 12, 20, 'navy', 'white', 'galv', 'garage', 3, { workbench: true, shelving: true, tags: ['Largest'], blurb: 'Our biggest kit. Snowmobile, ATV and a full shop in one.' }),
-    M('harvest', 'The Harvest', 'saltbox', 10, 12, 'clay', 'cream', 'weathered', 'double', 2, { shutters: true, blurb: 'Old-farmstead saltbox with a long rear slope.' })
+    M('starter', 'The Starter', 'gable', 8, 8, 'natural', 'darkbrown', 'brown', 'single', 0, { tags: ['Father & Son Weekend'], blurb: 'Our smallest kit. Mower, bikes and garden tools, with a footprint that suits a city yard.' }),
+    M('prairie', 'The Prairie', 'gable', 8, 10, 'darkbrown', 'natural', 'black', 'double', 0, { tags: ['Our pick', 'Father & Son Weekend'], blurb: 'A great first shed. Double doors for the mower and the snowblower.' }),
+    M('homestead', 'The Homestead', 'gable', 8, 12, 'black', 'natural', 'black', 'double', 0, { ramp: true, tags: ['Our pick'], blurb: 'Our longest kit with a heavy-duty ramp. Roll the mower and the snowblower straight in.' }),
+    M('birchwood', 'The Birchwood', 'cottage', 8, 8, 'lightbrown', 'natural', 'brown', 'single', 0, { tags: ['Father & Son Weekend'], blurb: 'A steeper cottage roof in our smallest size. Add windows and shutters to dress it up.' }),
+    M('lakeside', 'The Lakeside', 'cottage', 8, 12, 'natural', 'black', 'black', 'double', 0, { blurb: 'Cabin-at-the-lake looks for the yard or the cottage lot.' }),
+    M('redriver', 'The Red River', 'barn', 8, 10, 'lightbrown', 'black', 'black', 'barn', 0, { loft: true, tags: ['Our pick'], blurb: 'The classic prairie barn roof, with a storage loft up top.' }),
+    M('assiniboine', 'The Assiniboine', 'barn', 8, 12, 'darkbrown', 'natural', 'brown', 'barn', 0, { loft: true, ramp: true, blurb: 'Our longest barn, with loft and ramp. The most storage we make.' }),
+    M('kildonan', 'The Kildonan', 'modern', 8, 10, 'black', 'natural', 'black', 'single', 0, { blurb: 'Clean single-slope design that looks sharp beside a newer home.' }),
+    M('crescent', 'The Crescent Studio', 'modern', 8, 12, 'natural', 'black', 'blackmetal', 'double', 0, { floorUpgrade: true, blurb: 'Backyard workspace or gear room, with a stiffer floor and a metal roof. Add windows for light.' }),
+    M('tradesman', 'The Tradesman', 'workshop', 8, 12, 'lightbrown', 'darkbrown', 'brown', 'double', 0, { workbench: true, blurb: 'Taller walls and a built-in workbench. A proper place for the tools.' }),
+    M('harvest', 'The Harvest', 'saltbox', 8, 10, 'natural', 'lightbrown', 'lightbrown', 'double', 0, { blurb: 'Old-farmstead saltbox with a long side slope.' })
   ];
   JPF.MODELS.forEach(m => { m.tier = 'delivered'; m.tags = m.tags || []; m.sqft = m.width * m.depth; });
 
-  JPF.colorHex = (group, id) => (JPF.COLORS[group].find(c => c.id === id) || JPF.COLORS[group][0]).hex;
-  JPF.colorName = (group, id) => (JPF.COLORS[group].find(c => c.id === id) || JPF.COLORS[group][0]).name;
 
   /* ---------------- SVG drawing engine ---------------- */
   function shade(hex, pct) { // pct -1..1
@@ -92,11 +117,11 @@
 
   /* opts: style,width,depth,wall,trim,roof (color ids or hex), door, sideWindows, frontWindows, shutters, ramp, scene ('none'|'ground'|'yard') */
   JPF.drawShedSVG = function (o) {
-    o = Object.assign({ style: 'gable', width: 10, depth: 12, wall: 'barnred', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 1, scene: 'ground' }, o || {});
+    o = Object.assign({ style: 'gable', width: 8, depth: 10, wall: 'darkbrown', trim: 'natural', roof: 'black', door: 'double', sideWindows: 1, scene: 'ground' }, o || {});
     const id = 'sh' + (++uid);
     const wallC = o.wall[0] === '#' ? o.wall : JPF.colorHex('walls', o.wall);
     const trimC = o.trim[0] === '#' ? o.trim : JPF.colorHex('trim', o.trim);
-    const roofObj = JPF.COLORS.roof.find(r => r.id === o.roof) || { hex: o.roof, metal: false };
+    const roofObj = o.roof[0] === '#' ? { hex: o.roof, metal: false } : JPF.findColor('roof', o.roof);
     const roofC = roofObj.hex;
     const s = 14; // px per foot
     const W = o.width * s;
@@ -214,7 +239,7 @@
     }
 
     // gable vent / clerestory
-    if (style === 'modern') {
+    if (style === 'modern' && o.clerestory) {
       const n = Math.max(2, Math.round(o.width / 3));
       const top = (xx) => wallTopL[1] + (wallTopR[1] - wallTopL[1]) * ((xx - x0) / W);
       for (let i = 0; i < n; i++) {
@@ -222,7 +247,7 @@
         const ya = top(xa) + s * 0.55, yb = top(xb) + s * 0.55;
         parts.push(poly([[xa, ya], [xb, yb], [xb, yb + s * 1.1], [xa, ya + s * 1.1]], `fill="${glassF}" stroke="${trimC}" stroke-width="2"`));
       }
-    } else {
+    } else if (style !== 'modern') {
       const apex = prof.reduce((m, p) => p[1] < m[1] ? p : m, prof[0]);
       const vx = apex[0], vy = (apex[1] + y0) / 2 + s * 0.2;
       const vw = s * 1.3, vh = s * 0.9;
@@ -257,15 +282,17 @@
         parts.push(`<rect x="${lx + 2}" y="${dy + dh - bw - 2}" width="${lw - 4}" height="${bw}" fill="${trimC}"/>`);
         parts.push(`<rect x="${lx + 2}" y="${dy + 2}" width="${bw}" height="${dh - 4}" fill="${trimC}"/>`);
         parts.push(`<rect x="${lx + lw - bw - 2}" y="${dy + 2}" width="${bw}" height="${dh - 4}" fill="${trimC}"/>`);
-        if (door === 'barn') {
+        if (o.doorWindow) {
+          const my = dy + dh * 0.45; // glass above this rail
+          parts.push(`<rect x="${lx + bw + 3}" y="${dy + bw + 4}" width="${lw - 2 * bw - 6}" height="${my - dy - bw - 5}" fill="${glassF}"/>`);
+          parts.push(`<rect x="${lx + 2}" y="${my}" width="${lw - 4}" height="${bw}" fill="${trimC}"/>`);
+          if (door !== 'single') parts.push(line([lx + bw + 2, dy + dh - bw - 2], [lx + lw - bw - 2, my + bw], `stroke="${trimC}" stroke-width="${bw * 0.85}"`));
+        } else if (door === 'barn') {
           parts.push(line([lx + bw + 2, dy + dh - bw - 2], [lx + lw - bw - 2, dy + bw + 2], `stroke="${trimC}" stroke-width="${bw * 0.9}"`));
           parts.push(line([lx + bw + 2, dy + bw + 2], [lx + lw - bw - 2, dy + dh - bw - 2], `stroke="${trimC}" stroke-width="${bw * 0.9}"`));
           parts.push(`<rect x="${lx + 2}" y="${dy + dh / 2 - bw / 2}" width="${lw - 4}" height="${bw}" fill="${trimC}"/>`);
         } else if (door === 'double') {
           parts.push(line([lx + bw + 2, dy + dh - bw - 2], [lx + lw - bw - 2, dy + bw + 2], `stroke="${trimC}" stroke-width="${bw * 0.85}"`));
-        } else {
-          // single: glass lite on top half
-          parts.push(`<rect x="${lx + bw + 4}" y="${dy + bw + 4}" width="${lw - 2 * bw - 8}" height="${dh * 0.32}" fill="${glassF}" stroke="${trimC}" stroke-width="1.5"/>`);
         }
       }
       // handle
@@ -369,7 +396,7 @@
       ${boards}
       <rect x="70" y="20" width="250" height="34" rx="3" fill="#25235F"/>
       <rect x="70" y="20" width="250" height="34" rx="3" fill="none" stroke="#1A1947" stroke-width="2"/>
-      <text x="195" y="43" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff" letter-spacing="1">JP FEHR SHED KIT</text>
+      <text x="195" y="43" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff" letter-spacing="1">SHEDIFY SHED KIT</text>
       <path d="M84 20 v34 M306 20 v34" stroke="#EE4037" stroke-width="5"/>
       <rect x="40" y="96" width="340" height="12" fill="#2b2b33"/>
       <rect x="40" y="94" width="340" height="4" fill="#4a4a55"/>
@@ -400,7 +427,7 @@
 
   /* drawShed: a clean 3D render as an <img> when WebGL is available, otherwise the flat SVG. */
   JPF.drawShed = function (o) {
-    o = Object.assign({ style: 'gable', width: 10, depth: 12, wall: 'barnred', trim: 'white', roof: 'charcoal', door: 'double', sideWindows: 1 }, o || {});
+    o = Object.assign({ style: 'gable', width: 8, depth: 10, wall: 'darkbrown', trim: 'natural', roof: 'black', door: 'double', sideWindows: 1 }, o || {});
     if (global.JPF3D && global.JPF3D.supported) {
       try { return `<img class="shed-img" alt="${(JPF.STYLES[o.style] || {}).name || ''} shed" src="${global.JPF3D.image(o, o.img)}">`; } catch (e) { console.warn(e); }
     }

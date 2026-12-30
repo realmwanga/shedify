@@ -4,7 +4,7 @@ Two sites in one repository:
 
 | Folder | Goes live at | What it is |
 |---|---|---|
-| `website/` | https://shedifykits.com | Public site for customers: home, 3D designer, ready-made kits, How you save, Meet Peter, Build it together, FAQ, 404. Never contains prices, costs or owner links. |
+| `website/` | https://shedifykits.com | Public site for customers: home, 3D designer, ready-made kits, How you save, Meet Pete Fehr, the ad landing page (`winnipeg-sheds.html`), Privacy, Build it together, FAQ, 404. Never contains prices, costs or owner links. |
 | `crm/` | https://crm.shedifykits.com | Pete's CRM behind a login: leads, automatic quotes from the materials list, customers, production, deliveries, newsletter, settings. |
 
 ## How updates go live
@@ -20,6 +20,14 @@ To go back to an earlier version: GitHub → Actions → open the run of that ve
 - The website reads the public contact details (WhatsApp, phone, email, area) from `crm/api/public.php`.
   Fallback values are in `website/assets/js/config.js`, which also holds the CRM address.
 - The CRM loads and saves everything through `crm/api/state.php` after signing in (`crm/api/auth.php`).
+
+## Google and Facebook ads
+- IDs go in `TRACKING` in `website/assets/js/config.js`. Nothing loads for an ID that is empty.
+- `assets/js/track.js` reports a quote request sent (Google `generate_lead` / Meta `Lead`), a tap on phone, WhatsApp or email
+  (`contact` / `Contact`) and a design started (`design_start` / `CustomizeProduct`). It also remembers the ad a visitor came from
+  (utm tags, gclid, fbclid) for 90 days and adds it to the quote request, so the CRM shows the source.
+- Send ads to `winnipeg-sheds.html`. Add `?town=selkirk` (or stonewall, steinbach, niverville, oakbank, beausejour, portage, gimli, arborg)
+  to put that town in the headline.
 
 ## Where the data lives
 On the server, in a `shedify-data` folder next to the CRM folder (outside the web), created automatically.

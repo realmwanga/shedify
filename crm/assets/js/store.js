@@ -74,7 +74,7 @@
     const issues = [
       { id: 'N-10', month: '2026-10', title: 'Skids or gravel pad? Picking a foundation', subject: 'The #1 thing that makes a shed last 30 years', preheader: 'Hint: it happens before the first board goes up.', status: 'sent', sendDate: '2026-10-06', stats: { sent: 212, opens: 118, clicks: 31 }, sections: [
         { h: 'Why the base matters most', body: 'A shed is only as straight as what it sits on. A level, well-drained base keeps doors swinging true and stops rot before it starts.' },
-        { h: 'Peter\'s pick: compacted gravel pad', body: 'Dig out 4–6", lay landscape fabric, then fill with 3/4" clear gravel and compact it. Make the pad 1 ft bigger than the shed on every side.' },
+        { h: 'Pete Fehr\'s pick: compacted gravel pad', body: 'Dig out 4–6", lay landscape fabric, then fill with 3/4" clear gravel and compact it. Make the pad 1 ft bigger than the shed on every side.' },
         { h: 'Father & son job', body: 'Squaring the pad is the perfect first job together: measure the diagonals. When they match, you\'re square.' }
       ] },
       { id: 'N-11', month: '2026-11', title: 'Get your shed ready for a prairie winter', subject: '5 jobs to do before the snow flies', preheader: 'A Saturday morning now saves a spring repair.', status: 'sent', sendDate: '2026-11-03', stats: { sent: 236, opens: 141, clicks: 44 }, sections: [
@@ -82,7 +82,7 @@
         { h: '2. Clear the roof line', body: 'Trim branches that hang over the roof. Snow and ice slide off faster on a clean roof.' },
         { h: '3. Store gas cans smartly', body: 'Keep fuel off the floor on a shelf, away from the door, with the cap tight.' },
         { h: '4. Leave the vents open', body: 'Gable vents let moisture out. Closing them traps condensation and causes frost on the inside.' },
-        { h: '5. Plan your spring build', body: 'Winter is when Peter books spring deliveries. Reply to this email to hold a spot.' }
+        { h: '5. Plan your spring build', body: 'Winter is when Pete Fehr books spring deliveries. Reply to this email to hold a spot.' }
       ] },
       { id: 'N-12', month: '2026-12', title: 'Snow load 101: keep your roof happy', subject: 'How much snow can your shed roof take?', preheader: 'Plus: the 10-minute roof rake trick.', status: 'scheduled', sendDate: '2026-12-08', stats: null, sections: [
         { h: 'What snow load means', body: 'Fresh snow is light, but wet spring snow can weigh 3× more. Our roofs are framed for Manitoba snow loads, but big drifts on one side are worth clearing.' },
@@ -97,7 +97,7 @@
       { id: 'N-14', month: '2027-02', title: 'Father & son build day: tools and game plan', subject: 'Your build-day checklist (print this)', preheader: 'Everything you need for a smooth first weekend.', status: 'draft', sendDate: '2027-02-02', stats: null, sections: [
         { h: 'The tool list', body: 'Circular saw, drill/driver, framing hammer, 4 ft level, tape, speed square, chalk line, step ladder, and two pairs of gloves.' },
         { h: 'Saturday plan', body: 'Morning: floor deck. Afternoon: stand the walls. Pizza break is mandatory.' },
-        { h: 'Sunday plan', body: 'Roof trusses, sheathing and shingles. Doors and trim last. Take a photo together and send it to Peter!' }
+        { h: 'Sunday plan', body: 'Roof trusses, sheathing and shingles. Doors and trim last. Take a photo together and send it to Pete Fehr!' }
       ] }
     ];
     const first = ['Dave', 'Karen', 'Jason', 'Linda', 'Mike', 'Heidi', 'Ron', 'Cheryl', 'Paul', 'Tina', 'Ed', 'Jenna', 'Abe', 'Marlene', 'Curtis', 'Wendy', 'Neil', 'Brenda', 'Joel', 'Rita'];
@@ -121,7 +121,7 @@
   }
 
   const clone = o => JSON.parse(JSON.stringify(o));
-  function defaultSettings() { return { business: 'Shedify', owner: 'Peter Fehr', phone: '(204) 555-0100', email: 'hello@shedifykits.com', base: 'Southern Manitoba', freeKm: 50, perKm: 2.6, whatsapp: '12045550100', notifyEmail: '', siteUrl: (global.SHEDIFY_CRM && SHEDIFY_CRM.SITE_URL) || 'https://shedifykits.com', sendDay: 'First Tuesday of the month, 7:00 AM' }; }
+  function defaultSettings() { return { business: 'Shedify', owner: 'Pete Fehr', phone: '431-887-2755', email: 'jake@shedifykits.com', base: 'Winnipeg, Selkirk, Stonewall, Steinbach and the Interlake', freeKm: 50, perKm: 2.6, whatsapp: '14318872755', notifyEmail: 'jake@shedifykits.com', siteUrl: (global.SHEDIFY_CRM && SHEDIFY_CRM.SITE_URL) || 'https://shedifykits.com', sendDay: 'First Tuesday of the month, 7:00 AM' }; }
   /* A clean start: Pete's materials list, settings and the email drafts, no sample people. */
   function empty() {
     const s = sample();
@@ -149,6 +149,23 @@
     ['leads', 'customers', 'quotes', 'inventory', 'deliveries', 'issues', 'subscribers', 'handymen', 'activity'].forEach(k => { if (!Array.isArray(mem[k])) mem[k] = []; });
     mem.leads.forEach(l => { if (!Array.isArray(l.notes)) l.notes = []; });
     if (!mem.priceOverrides) mem.priceOverrides = {};
+    if (!mem.v13) upgrade13();
+  }
+
+  /* Once, for v1.3: real contact details in place of the samples, Pete Fehr's name, the new kit sizes and optional door glass. */
+  function upgrade13() {
+    const st = mem.settings, d = defaultSettings();
+    const old = { owner: ['Peter Fehr', 'Peter'], phone: ['(204) 555-0100', ''], email: ['hello@shedifykits.com', ''], base: ['Southern Manitoba', ''], whatsapp: ['12045550100', ''], notifyEmail: [''] };
+    Object.keys(old).forEach(k => { if (old[k].includes(String(st[k] || '').trim())) st[k] = d[k]; });
+    const name = v => typeof v === 'string' ? v.replace(/\bPeter( Fehr)?\b/g, 'Pete Fehr') : v;
+    mem.issues.filter(i => i.status !== 'sent').forEach(i => { ['title', 'subject', 'preheader'].forEach(k => { i[k] = name(i[k]); }); (i.sections || []).forEach(x => { x.h = name(x.h); x.body = name(x.body); }); });
+    mem.priceOverrides = {}; // hand-set prices were for the old kit sizes
+    if (mem.costing && Array.isArray(mem.costing.materials) && !mem.costing.materials.some(m => m.basis === 'doorWindow')) {
+      const m = JPF.COSTING_DEFAULT.materials.find(x => x.id === 'doorwin'); if (m) mem.costing.materials.push(clone(m));
+    }
+    // earlier designs always had glass in single doors and a window band on the Modern style: keep showing it
+    ['leads', 'customers', 'quotes'].forEach(k => mem[k].forEach(x => { const c = x.design; if (c && c.doorWindow === undefined) { c.doorWindow = c.door === 'single'; c.clerestory = c.style === 'modern'; } }));
+    mem.v13 = true;
   }
 
   async function flush() {

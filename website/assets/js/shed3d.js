@@ -126,7 +126,7 @@
     L.splitFrieze = frieze && ds.h + CAS > H - 0.35;
     // modern clerestory band above the door
     L.clere = null;
-    if (style === 'modern') {
+    if (style === 'modern' && cfg.clerestory) { // older designs only
       const x0 = -W / 2 + CT + 0.4, x1 = W / 2 - CT - 0.4, y0 = ds.h + CAS + 0.4;
       const h = Math.min(1.2, roofLine(x0 - CAS, x1 + CAS) - CAS - 0.15 - y0);
       if (h >= 0.6) { const w = x1 - x0; L.clere = { x0, w, y: y0, h, n: Math.max(2, Math.round(w / 2.6)) }; }
@@ -165,7 +165,7 @@
     const tex = textures();
     const W = cfg.width, D = cfg.depth, style = cfg.style || 'gable';
     const wallHex = hexOf('walls', cfg.wall), trimHex = hexOf('trim', cfg.trim);
-    const roofObj = JPF.COLORS.roof.find(r => r.id === cfg.roof) || { hex: cfg.roof, metal: false };
+    const roofObj = cfg.roof && cfg.roof[0] === '#' ? { hex: cfg.roof, metal: false } : JPF.findColor('roof', cfg.roof);
     const group = new T.Group();
     const mats = [];
     const M = (p) => { const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0, envMapIntensity: 0.55 }, p)); mats.push(m); return m; };
@@ -294,7 +294,14 @@
           box(lw - 0.04, b, 0.07, bat, lx, b / 2 + 0.05, bz, group); box(lw - 0.04, b, 0.07, bat, lx, ds.h - b / 2 - 0.02, bz, group);
           box(b, ds.h - 0.1, 0.07, bat, lx - lw / 2 + b / 2 + 0.02, ds.h / 2, bz, group); box(b, ds.h - 0.1, 0.07, bat, lx + lw / 2 - b / 2 - 0.02, ds.h / 2, bz, group);
           const iw = lw - 2 * b - 0.04, ih = ds.h - 2 * b - 0.07;
-          if (door === 'barn') {
+          if (cfg.doorWindow) { // glass in the top part of each leaf, brace below
+            const top = ds.h - b - 0.02, rail = ds.h * 0.56, low = b + 0.05;
+            box(iw, top - rail - b / 2, 0.05, glassM, lx, (top + rail + b / 2) / 2, bz - 0.02, group);
+            box(0.07, top - rail - b / 2, 0.06, bat, lx, (top + rail + b / 2) / 2, bz, group);
+            box(lw - 0.04, b, 0.07, bat, lx, rail, bz, group);
+            const hh = rail - b / 2 - low, L = Math.hypot(iw, hh), a = Math.atan2(hh, iw);
+            box(L, b * 0.9, 0.06, bat, lx, (rail - b / 2 + low) / 2, bz - 0.005, group, { rz: k ? -a : a });
+          } else if (door === 'barn') {
             box(lw - 0.04, b, 0.07, bat, lx, ds.h / 2, bz, group);
             const hh = (ih - b) / 2;
             [[ds.h / 2 - b / 2 - hh / 2], [ds.h / 2 + b / 2 + hh / 2]].forEach(([cy]) => { const L = Math.hypot(iw, hh); const a = Math.atan2(hh, iw); box(L, b * 0.9, 0.06, bat, lx, cy, bz - 0.005, group, { rz: (k ? -a : a) }); });
@@ -303,8 +310,8 @@
             box(L, b * 0.9, 0.06, bat, lx, ds.h / 2, bz - 0.005, group, { rz: k ? -a : a });
           }
         } else {
-          // single painted door: glass lite + raised panels
-          box(lw - 1.0, ds.h * 0.33, 0.05, glassM, lx, ds.h * 0.72, z0 + 0.08, group);
+          // single painted door: raised panels, with glass on top if chosen
+          box(lw - 1.0, ds.h * 0.33, 0.05, cfg.doorWindow ? glassM : M({ color: JPF.shade(trimHex, -0.06), roughness: 0.6 }), lx, ds.h * 0.72, z0 + 0.08, group);
           box(lw - 1.0, 0.08, 0.04, M({ color: JPF.shade(trimHex, -0.12) }), lx, ds.h * 0.535, z0 + 0.09, group);
           box(lw - 1.0, ds.h * 0.36, 0.04, M({ color: JPF.shade(trimHex, -0.06), roughness: 0.6 }), lx, ds.h * 0.25, z0 + 0.09, group);
         }
@@ -343,7 +350,7 @@
     }
     // ---- side windows (right wall)
     swZ.forEach(z => windowAt(z, swY, swW, swH, W / 2, true));
-    if (MD) { const z = MD.z; box(0.12, MD.h - 0.02, MD.w - 0.04, trimM, W / 2 - 0.16, MD.h / 2, z, group); casing(z, 0, MD.w, MD.h, W / 2 + cd / 2, trimM, true); box(0.1, 0.45, 0.08, darkM, W / 2 + 0.02, MD.h * 0.48, z + 1.15, group); box(0.05, MD.h * 0.3, 1.8, glassM, W / 2 - 0.08, MD.h * 0.74, z, group); }
+    if (MD) { const z = MD.z; box(0.12, MD.h - 0.02, MD.w - 0.04, trimM, W / 2 - 0.16, MD.h / 2, z, group); casing(z, 0, MD.w, MD.h, W / 2 + cd / 2, trimM, true); box(0.1, 0.45, 0.08, darkM, W / 2 + 0.02, MD.h * 0.48, z + 1.15, group); if (cfg.doorWindow) box(0.05, MD.h * 0.3, 1.8, glassM, W / 2 - 0.08, MD.h * 0.74, z, group); }
 
     // ---- gable vent
     if (style !== 'modern') {
@@ -410,7 +417,7 @@
   let TR = null; const cache = new Map();
   JPF3D.image = function (cfg, opts) {
     opts = opts || {};
-    const key = JSON.stringify([cfg.style, cfg.width, cfg.depth, cfg.wall, cfg.trim, cfg.roof, cfg.door, cfg.sideWindows, !!cfg.frontWindows, !!cfg.shutters, !!cfg.ramp, !!opts.framing, opts.w, opts.h, opts.az]);
+    const key = JSON.stringify([cfg.style, cfg.width, cfg.depth, cfg.wall, cfg.trim, cfg.roof, cfg.door, cfg.sideWindows, !!cfg.frontWindows, !!cfg.shutters, !!cfg.ramp, !!cfg.doorWindow, !!cfg.clerestory, !!opts.framing, opts.w, opts.h, opts.az]);
     if (cache.has(key)) return cache.get(key);
     const w = opts.w || 720, h = opts.h || 540;
     if (!TR) { TR = { canvas: document.createElement('canvas') }; TR.r = newRenderer(TR.canvas, w, h); TR.r.setPixelRatio(1); }

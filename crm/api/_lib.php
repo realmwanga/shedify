@@ -11,6 +11,8 @@ $CONFIG = [
   'origins' => ['https://shedifykits.com', 'https://www.shedifykits.com'],
   // Where data is kept. Blank = a "shedify-data" folder next to the CRM folder (outside the web).
   'data_dir' => '',
+  // Where new quote requests are emailed until an address is saved in CRM Settings.
+  'notify_default' => 'jake@shedifykits.com',
   // Email address alerts are sent from.
   'mail_from' => 'no-reply@shedifykits.com',
 ];
@@ -129,7 +131,7 @@ function clean_design($d): ?array {
   $o = [];
   foreach ($str as $k => $re) if (isset($d[$k]) && is_string($d[$k]) && preg_match($re, $d[$k])) $o[$k] = $d[$k];
   foreach (['width' => [4, 24], 'depth' => [4, 40], 'sideWindows' => [0, 8]] as $k => [$a, $b]) if (isset($d[$k]) && is_numeric($d[$k])) $o[$k] = max($a, min($b, (int) $d[$k]));
-  foreach (['frontWindows', 'shutters', 'ramp', 'loft', 'shelving', 'workbench', 'floorUpgrade', 'factoryPaint'] as $k) $o[$k] = !empty($d[$k]);
+  foreach (['doorWindow', 'frontWindows', 'shutters', 'ramp', 'loft', 'shelving', 'workbench', 'floorUpgrade', 'factoryPaint'] as $k) $o[$k] = !empty($d[$k]);
   if (isset($d['town'])) $o['town'] = clean_str($d['town'], 120);
   if (isset($d['model'])) $o['model'] = clean_str($d['model'], 80);
   if (empty($o['style']) || empty($o['width']) || empty($o['depth'])) return null;
@@ -141,6 +143,7 @@ function notify(string $subject, string $body): void {
   global $CONFIG;
   $state = db_read('state', null);
   $to = trim((string) ($state['state']['settings']['notifyEmail'] ?? ''));
+  if (!$to && empty($state['state']['v13'])) $to = $CONFIG['notify_default']; // not opened since v1.3: Settings still holds the old blank
   if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) return;
   $from = $CONFIG['mail_from'];
   $headers = "From: Shedify CRM <$from>\r\nContent-Type: text/plain; charset=UTF-8";
