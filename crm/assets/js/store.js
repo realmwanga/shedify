@@ -121,7 +121,7 @@
   }
 
   const clone = o => JSON.parse(JSON.stringify(o));
-  function defaultSettings() { return { business: 'Shedify', owner: 'Pete Fehr', phone: '431-887-2755', email: 'jake@shedifykits.com', base: 'Winnipeg, Selkirk, Stonewall, Steinbach and the Interlake', freeKm: 50, perKm: 2.6, whatsapp: '14318872755', notifyEmail: 'jake@shedifykits.com', siteUrl: (global.SHEDIFY_CRM && SHEDIFY_CRM.SITE_URL) || 'https://shedifykits.com', sendDay: 'First Tuesday of the month, 7:00 AM' }; }
+  function defaultSettings() { return { business: 'Shedify', owner: 'Pete Fehr', phone: '431-887-2755', email: 'jake@shedifykits.com', base: 'Winnipeg, Selkirk, Stonewall, Steinbach and the Interlake', freeKm: 50, perKm: 2.6, whatsapp: '14317379930', notifyEmail: 'jake@shedifykits.com', siteUrl: (global.SHEDIFY_CRM && SHEDIFY_CRM.SITE_URL) || 'https://shedifykits.com', sendDay: 'First Tuesday of the month, 7:00 AM' }; }
   /* A clean start: Pete's materials list, settings and the email drafts, no sample people. */
   function empty() {
     const s = sample();

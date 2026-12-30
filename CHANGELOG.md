@@ -7,7 +7,7 @@ Each version that goes live is listed here, newest first. The number is in the `
 - Three sizes only: 8 ft wide by 8, 10 or 12 ft long. The ready-made kits are resized to match. The roll-up garage door and the front window pair are gone because they don't fit an 8 ft wide shed, and The Foreman (12×20) is retired.
 - Sheds and doors come without windows. Customers can add side windows and a window in the door, and the CRM prices door windows.
 - Pete Fehr's name everywhere, with 20+ years of progressive experience across Manitoba and Ontario.
-- Phone 431-887-2755 and jake@shedifykits.com everywhere, with a call button on every page. New quote requests are emailed to jake@shedifykits.com.
+- Phone 431-887-2755, WhatsApp 431-737-9930 and jake@shedifykits.com everywhere, with a call button on every page. New quote requests are emailed to jake@shedifykits.com.
 - Aimed at Winnipeg and the towns around it, on every page and in search results.
 - Ready for ads: a fast landing page with the quote form on it (winnipeg-sheds.html), a privacy page, sharing pictures, Google and Facebook tracking (off until the IDs are added), and the ad behind each lead shown in the CRM.
 - "Best Seller" and "Most popular" labels now say "Our pick" until there are sales to back them up.

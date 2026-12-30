@@ -5,7 +5,7 @@
 window.SHEDIFY = {
   CRM_URL: 'https://crm.shedifykits.com',
   contact: {
-    whatsapp: '14318872755',          // digits only with country code
+    whatsapp: '14317379930',          // digits only with country code
     phone: '431-887-2755',
     email: 'jake@shedifykits.com',
     area: 'Winnipeg, Selkirk, Stonewall, Steinbach and the Interlake'

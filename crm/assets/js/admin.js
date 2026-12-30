@@ -629,7 +629,7 @@
   VIEWS.settings = () => { const st = S().settings; return `<div class="view-head"><div><h1>Settings</h1><p>Business details shown on shedifykits.com and used in emails.</p></div></div>
     <div class="cols"><div class="panel2"><form id="sform" class="form-grid">
       ${[['business', 'Business name'], ['owner', 'Owner'], ['phone', 'Phone (shown on the website)'], ['email', 'Email (shown on the website)'], ['base', 'Service area (shown on the website)'], ['sendDay', 'Newsletter send day']].map(([k, n]) => `<div class="${k === 'base' || k === 'sendDay' ? 'full' : ''}"><label>${n}</label><input name="${k}" value="${esc(st[k])}"></div>`).join('')}
-      <div class="full"><label>Business WhatsApp number (customers' designs go here)</label><input name="whatsapp" value="${esc(st.whatsapp || '')}" placeholder="14318872755"><div class="src">Country code + number, digits only, e.g. 14318872755.</div></div>
+      <div class="full"><label>Business WhatsApp number (customers' designs go here)</label><input name="whatsapp" value="${esc(st.whatsapp || '')}" placeholder="14317379930"><div class="src">Country code + number, digits only, e.g. 14317379930.</div></div>
       <div class="full"><label>Email me new quote requests at</label><input name="notifyEmail" type="email" value="${esc(st.notifyEmail || '')}" placeholder="pete@example.com"><div class="src">Leave blank for no email alerts. Check your spam folder for the first one.</div></div>
       <div class="full"><label>Website address</label><input name="siteUrl" value="${esc(st.siteUrl || '')}" placeholder="https://shedifykits.com"></div>
       <div class="full"><button class="btn btn-navy">Save settings</button></div></form></div>
