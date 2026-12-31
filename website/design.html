@@ -119,7 +119,7 @@
   /* Keep every choice inside what is offered now, so old saved links still open. */
   const nearest = (list, v) => list.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
   function fix() {
-    if (!JPF.STYLES[S.style]) S.style = 'gable';
+    if (!Object.keys(JPF.STYLES).includes(S.style)) S.style = 'gable';
     S.width = nearest(JPF.SIZES.widths, +S.width || 8);
     S.depth = nearest(JPF.SIZES.depths, +S.depth || 10);
     if (!JPF.DOORS.includes(S.door)) S.door = 'double';
@@ -160,7 +160,7 @@
     const L = fit();
     document.getElementById('sw-note').textContent = L.maxSide ? `On the right-hand wall · up to ${L.maxSide} on this size${S.shutters ? ' with shutters' : ''}` : 'No room for side windows on this size';
     document.getElementById('sh-note').textContent = S.sideWindows ? 'In your trim colour' : 'Add a window first';
-    document.getElementById('o-style').innerHTML = Object.entries(JPF.STYLES).map(([k, st]) => `<button class="opt ${S.style === k ? 'on' : ''}" data-style="${k}">${JPF.drawShed({ style: k, width: 8, depth: 10, wall: S.wall, trim: S.trim, roof: S.roof, door: k === 'barn' ? 'barn' : 'double', sideWindows: 0, scene: 'none', img: { w: 360, h: 270 } })}${st.name}</button>`).join('');
+    document.getElementById('o-style').innerHTML = Object.entries(JPF.STYLES).map(([k, st]) => `<button class="opt ${S.style === k ? 'on' : ''}" data-style="${k}">${JPF.drawShed({ style: k, width: 8, depth: 10, wall: S.wall, trim: S.trim, roof: S.roof, door: 'double', sideWindows: 0, scene: 'none', img: { w: 360, h: 270 } })}${st.name}</button>`).join('');
     document.getElementById('o-depth').innerHTML = JPF.SIZES.depths.map(d => `<button class="opt ${S.depth === d ? 'on' : ''}" data-depth="${d}">8′ × ${d}′</button>`).join('');
     document.getElementById('o-door').innerHTML = JPF.DOORS.map(k => [k, JPF.DOOR_NAMES[k]]).map(([k, n]) => `<button class="opt ${S.door === k ? 'on' : ''}" data-door="${k}">${JPF.drawShed({ style: 'gable', width: 8, depth: 8, wall: S.wall, trim: S.trim, roof: S.roof, door: k, doorWindow: S.doorWindow, sideWindows: 0, scene: 'none', img: { w: 360, h: 270, az: 0.35 } })}${n.replace(' (Z-brace)', '')}</button>`).join('');
     const sw = (g, sel) => JPF.COLORS[g].map(c => `<button title="${c.name}" aria-label="${c.name}" data-${g}="${c.id}" class="${sel === c.id ? 'on' : ''}" style="background:${c.hex}"></button>`).join('');
@@ -231,7 +231,7 @@
     const acc = e.target.closest('.acc > button'); if (acc) { acc.parentElement.classList.toggle('open'); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const d = b.dataset;
-    if (d.style) { S.style = d.style; if (d.style === 'barn') S.door = 'barn'; }
+    if (d.style) S.style = d.style;
     else if (d.depth) S.depth = +d.depth;
     else if (d.door) S.door = d.door;
     else if (d.walls) S.wall = d.walls;

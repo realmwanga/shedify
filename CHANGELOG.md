@@ -2,6 +2,9 @@
 
 Each version that goes live is listed here, newest first. The number is in the `VERSION` file.
 
+## 1.3.1 (December 2026)
+- The gambrel barn style is gone from the designer, the ready-made kits (The Red River and The Assiniboine), the Winnipeg page and the CRM's choices. Leads, quotes and orders that already use it still open and price as before. "Double barn doors" is still a door choice.
+
 ## 1.3.0 (December 2026)
 - Four shades only: black, natural, light brown and dark brown, for walls and trim. Roofs come in black and brown.
 - Three sizes only: 8 ft wide by 8, 10 or 12 ft long. The ready-made kits are resized to match. The roll-up garage door and the front window pair are gone because they don't fit an 8 ft wide shed, and The Foreman (12×20) is retired.

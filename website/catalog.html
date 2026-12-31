@@ -77,7 +77,7 @@
     'Metal roof': m => JPF.findColor('roof', m.roof).metal
   };
   const params = new URLSearchParams(location.search);
-  const state = { styles: new Set(params.get('style') ? [params.get('style')] : []), sizes: new Set(), colors: new Set(), doors: new Set(), feats: new Set(params.get('tag') === 'Father' ? ['Father & Son Weekend'] : []), sort: 'pop' };
+  const state = { styles: new Set(Object.keys(JPF.STYLES).includes(params.get('style')) ? [params.get('style')] : []), sizes: new Set(), colors: new Set(), doors: new Set(), feats: new Set(params.get('tag') === 'Father' ? ['Father & Son Weekend'] : []), sort: 'pop' };
 
   const count = (fn) => models.filter(fn).length;
   const opt = (group, val, label, n) => `<label class="fopt"><input type="checkbox" data-g="${group}" value="${val}" ${state[group].has(val) ? 'checked' : ''}> ${label} <span class="count">(${n})</span></label>`;
@@ -96,7 +96,7 @@
       (!state.colors.size || state.colors.has(m.wall)) &&
       (!state.doors.size || state.doors.has(m.door)) &&
       [...state.feats].every(f => feats[f](m)));
-    const pop = ['prairie', 'redriver', 'homestead', 'birchwood', 'tradesman', 'lakeside'];
+    const pop = ['prairie', 'homestead', 'harvest', 'birchwood', 'tradesman', 'lakeside'];
     const rank = m => { const i = pop.indexOf(m.id); return i < 0 ? 99 : i; };
     list.sort({ pop: (a, b) => rank(a) - rank(b), small: (a, b) => a.sqft - b.sqft, size: (a, b) => b.sqft - a.sqft }[state.sort]);
     document.getElementById('grid').innerHTML = list.length ? list.map(productCard).join('') : `<div class="empty" style="grid-column:1/-1"><h3>No kits match those filters</h3><p>Try removing a filter, or <a href="design.html">design your own</a>.</p></div>`;
