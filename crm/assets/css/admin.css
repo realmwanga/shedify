@@ -12,7 +12,7 @@ body.admin { background: #F5F3EE; }
 .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
 .sidebar { background: var(--navy-900); color: #cfcde6; padding: 1.2rem .9rem; position: sticky; top: 0; height: 100vh; overflow: auto; display: flex; flex-direction: column; }
 .sidebar .logo { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem 1.4rem; }
-.sidebar .logo img { height: 40px; width: auto; }
+.sidebar .logo img { height: 74px; width: auto; }
 .sidebar .logo span { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); border-left: 1px solid rgba(255, 255, 255, .2); padding-left: .6rem; line-height: 1.25; }
 .sidebar .grp { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: #8b89b3; margin: 1rem .7rem .4rem; font-weight: 700; }
 .sidebar a { display: flex; align-items: center; gap: .7rem; padding: .58rem .75rem; border-radius: 10px; color: #dcdaf0; text-decoration: none; font-size: .92rem; font-weight: 500; }
@@ -135,8 +135,8 @@ table.t tr.click:hover td { background: #FBF8F2; }
 
 .email-preview { background: #EDEAE2; border-radius: 16px; padding: 1.2rem; }
 .email { background: #fff; max-width: 600px; margin: 0 auto; border-radius: 10px; overflow: hidden; font-size: .93rem; box-shadow: var(--shadow); }
-.email .eh { background: var(--navy); padding: 1.2rem 1.6rem; display: flex; justify-content: space-between; align-items: center; color: #fff; }
-.email .eh img { height: 34px; width: auto; }
+.email .eh { background: var(--navy); padding: 1.2rem 1.6rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: #fff; }
+.email .eh img { height: 64px; width: auto; }
 .email .eh span { font-size: .75rem; color: var(--gold); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .email .hero-e { background: url('../img/cream-texture.jpg') center/cover; padding: 1.6rem; }
 .email .hero-e h2 { font-size: 1.5rem; margin: 0 0 .3rem; }
@@ -197,7 +197,7 @@ table.t tr.click:hover td { background: #FBF8F2; }
 .side nav a > span:first-child .icon, #nav a > span:first-child .icon { opacity: .85; }
 
 .login .side { background: linear-gradient(160deg, #454A6E 0%, #2F3352 55%, #24273F 100%); }
-.login .side img { align-self: flex-start; height: 56px; width: auto; }
+.login .side img { align-self: flex-start; height: 120px; width: auto; }
 
 /* v3: materials & costing, WhatsApp */
 .btn-wa { background: #2E7D5B; color: #fff; display: inline-flex; gap: .35rem; align-items: center; }

@@ -3,6 +3,7 @@
 Each version that goes live is listed here, newest first. The number is in the `VERSION` file.
 
 ## 1.3.1 (December 2026)
+- New Shedify Kits logo on the website, CRM, browser tab icon, phone home-screen icon and sharing picture. On dark backgrounds it sits on a light panel so the green and brown stay readable.
 - The gambrel barn style is gone from the designer, the ready-made kits (The Red River and The Assiniboine), the Winnipeg page and the CRM's choices. Leads, quotes and orders that already use it still open and price as before. "Double barn doors" is still a door choice.
 
 ## 1.3.0 (December 2026)
