@@ -53,6 +53,7 @@
   const NAV = [
     ['Overview'],
     ['dashboard', 'grid', 'Dashboard'],
+    ['visitors', 'eye', 'Website visitors'],
     ['Sales'],
     ['leads', 'target', 'Leads', () => S().leads.filter(l => l.status === 'new').length],
     ['quotes', 'file', 'Quotes & orders', () => S().quotes.filter(q => q.status === 'draft').length],
@@ -200,7 +201,7 @@
     const l = leadById(id);
     drawer(esc(l.name), `${l.id} · ${esc(l.source)} · ${rel(l.created)}`, `
       ${l.design ? `<div class="art-box">${thumb(l.design)}</div>` : ''}
-      <dl class="kv"><dt>Interested in</dt><dd>${esc(l.interest)}</dd><dt>Quote (auto)</dt><dd><b>${money(lq(l))}</b>${l.design ? ' <span class="src">from your materials list</span>' : ''}</dd><dt>Phone</dt><dd><a href="tel:${esc(l.phone)}">${esc(l.phone || '—')}</a>${l.whatsapp ? ` <span class="wa-tag">${ICON('phone', 12)} WhatsApp</span>` : ''}</dd><dt>Email</dt><dd>${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : '—'}</dd><dt>Town</dt><dd>${esc(l.town)}${l.km ? ` · ${l.km} km` : ''}</dd><dt>Status</dt><dd><select data-act="lead-status" data-id="${l.id}" style="width:auto;padding:.4rem .6rem">${['new', 'contacted', 'quoted', 'won', 'lost'].map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></dd></dl>
+      <dl class="kv"><dt>Interested in</dt><dd>${esc(l.interest)}</dd><dt>Quote (auto)</dt><dd><b>${money(lq(l))}</b>${l.design ? ' <span class="src">from your materials list</span>' : ''}</dd><dt>Phone</dt><dd><a href="tel:${esc(l.phone)}">${esc(l.phone || '—')}</a>${l.whatsapp ? ` <span class="wa-tag">${ICON('phone', 12)} WhatsApp</span>` : ''}</dd><dt>Email</dt><dd>${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : '—'}</dd><dt>Town</dt><dd>${esc(l.town || '—')}${l.km ? ` · ${l.km} km` : ''}</dd>${l.postal ? `<dt>Postal code</dt><dd>${esc(l.postal)}</dd>` : ''}<dt>Status</dt><dd><select data-act="lead-status" data-id="${l.id}" style="width:auto;padding:.4rem .6rem">${['new', 'contacted', 'quoted', 'won', 'lost'].map(s => `<option ${s === l.status ? 'selected' : ''}>${s}</option>`).join('')}</select></dd></dl>
       <div class="btn-row">${l.whatsapp ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${esc(l.whatsapp)}?text=${encodeURIComponent(`Hi ${l.name.split(' ')[0]}, thanks for sending your shed design! Your delivered price for the ${l.interest} is ${money(lq(l))} before tax. Want me to book it in?`)}">${ICON('phone', 15)} Reply on WhatsApp</a>` : ''}<a class="btn btn-navy btn-sm" href="tel:${esc(l.phone)}">${ICON('phone', 15)} Call</a><a class="btn btn-ghost btn-sm" href="mailto:${esc(l.email)}?subject=Your Shedify shed">${ICON('mail', 15)} Email</a><button class="btn btn-coral btn-sm" data-act="lead-quote" data-id="${l.id}">${ICON('file', 15)} Create quote</button><button class="btn btn-ghost btn-sm" data-act="lead-won" data-id="${l.id}">${ICON('check', 15)} Won: make customer</button></div>
       ${l.design ? quoteBreak(Object.assign({ km: l.km || 0 }, l.design)) : ''}
       <h3 style="margin-top:1.2rem">Notes &amp; history</h3>
@@ -602,6 +603,9 @@
     <div class="panel2 tw"><table class="t"><thead><tr><th></th><th>Model</th><th>Style</th><th>Size</th><th>Your cost</th><th>Quote price</th><th>Profit</th><th></th></tr></thead><tbody>
     ${JPF.MODELS.map(m => { const q = JPF.quote(m); return `<tr><td style="width:90px"><div style="height:56px">${thumb(m)}</div></td><td><b>${m.name}</b><div class="src">${(m.tags || []).join(' · ')}</div></td><td>${JPF.STYLES[m.style].name}</td><td>${m.width}×${m.depth}</td><td class="src">${money(q.cost)}</td><td><b>${money(q.total)}</b></td><td class="src">${money(q.profit)} (${Math.round(q.profit / q.total * 100)}%)</td><td><a class="btn btn-ghost btn-sm" style="padding:.3rem .7rem" target="_blank" href="catalog.html?open=${m.id}">View</a></td></tr>`; }).join('')}
     </tbody></table><p class="note">Delivery is added per quote from the customer's distance. To change these prices, change material costs, labour or markup on the Materials &amp; costing screen.</p></div>`;
+
+  /* ---------- WEBSITE VISITORS (visitors.js) ---------- */
+  Object.assign(VIEWS, { visitors: () => Visitors.view() }); AFTER.visitors = () => Visitors.after({ $, esc, SITE, thumb, rel, fmt });
 
   /* ---------- REPORTS ---------- */
   VIEWS.reports = () => {

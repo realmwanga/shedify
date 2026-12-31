@@ -1,7 +1,8 @@
 /* Shedify ad tracking.
    1. Remembers which ad or link brought a visitor here, so each quote request in the CRM shows it.
    2. Loads the Google tag and the Meta (Facebook) Pixel, but only once their IDs are filled in config.js.
-   Three things are reported: a quote request sent, a tap on the phone / WhatsApp / email link, and a design started. */
+   Reported: a quote request sent, a tap on the phone / WhatsApp / email link, a design started and a design downloaded.
+   Never put a name, phone number, email or postal code in these. */
 (function (global) {
   const T = (global.SHEDIFY || {}).TRACKING || {};
   const KEY = 'shedify_from', KEEP_DAYS = 90;
@@ -12,6 +13,7 @@
   try { from = JSON.parse(localStorage.getItem(KEY) || 'null'); if (from && Date.now() - from.at > KEEP_DAYS * 864e5) from = null; } catch (e) {}
   const q = new URLSearchParams(location.search), hit = {};
   FIELDS.forEach(k => { const v = (q.get(k) || '').replace(/[\x00-\x1f<>]/g, '').slice(0, 200); if (v) hit[k] = v; });
+  const loc = q.get('loc') || ''; if (/^\d{1,12}$/.test(loc)) hit.loc = loc; // the place Google says the ad was tapped, as a Google location ID
   let ref = ''; try { const h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) ref = h.replace(/^www\./, ''); } catch (e) {}
   if (Object.keys(hit).length || !from) {
     from = Object.assign({ at: Date.now(), page: location.pathname.split('/').pop() || 'index.html', ref }, hit);
@@ -59,6 +61,8 @@
   const once = {};
   const Track = {
     source, summary,
+    /* for the visit counter in api.js */
+    visit: () => ({ src: source() || from.ref || '', cmp: from.utm_campaign || '', ad: from.utm_content || '', loc: from.loc || '' }),
     /* A quote request reached us. id is the request's own reference, so it is never counted twice. */
     lead(id, how) {
       if (once[id]) return; once[id] = 1;
@@ -73,6 +77,11 @@
       if (once.design) return; once.design = 1;
       if (gIds.length) gtag('event', 'design_start');
       if (pixel) fbq('track', 'CustomizeProduct');
+    },
+    designDownload() {
+      if (once.download) return; once.download = 1;
+      if (gIds.length) gtag('event', 'design_download');
+      if (pixel) fbq('trackCustom', 'DesignDownload');
     }
   };
   document.addEventListener('click', e => {

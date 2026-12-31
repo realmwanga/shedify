@@ -24,10 +24,19 @@ To go back to an earlier version: GitHub → Actions → open the run of that ve
 ## Google and Facebook ads
 - IDs go in `TRACKING` in `website/assets/js/config.js`. Nothing loads for an ID that is empty.
 - `assets/js/track.js` reports a quote request sent (Google `generate_lead` / Meta `Lead`), a tap on phone, WhatsApp or email
-  (`contact` / `Contact`) and a design started (`design_start` / `CustomizeProduct`). It also remembers the ad a visitor came from
-  (utm tags, gclid, fbclid) for 90 days and adds it to the quote request, so the CRM shows the source.
+  (`contact` / `Contact`), a design started (`design_start` / `CustomizeProduct`) and a design downloaded (`design_download` / custom event `DesignDownload`). It also remembers the ad a visitor came from
+  (utm tags, gclid, fbclid, and `loc`, the Google location ID from `{loc_physical_ms}`) for 90 days and adds it to the quote request, so the CRM shows the source.
 - Send ads to `winnipeg-sheds.html`. Add `?town=selkirk` (or stonewall, steinbach, niverville, oakbank, beausejour, portage, gimli, arborg)
   to put that town in the headline.
+
+## Website visitors (visit counting)
+- `website/assets/js/api.js` (`Shedify.count`) sends small events to `crm/api/pulse.php`: page views, time spent, design started, kept or sent, contact taps.
+  The list of event names is `VISIT_EVENTS` in `crm/api/_lib.php`. Bots are skipped.
+- They are stored in `shedify-data/visits`, one file per day (Winnipeg time), deleted after 400 days. No names, phone numbers, full postal codes or IP addresses.
+- `crm/api/metrics.php` adds them up for the CRM page (`crm/assets/js/visitors.js`).
+- Areas, best first: a postal code or town the person typed, the place Google Ads reports (`loc`, looked up in `crm/api/_places.php`),
+  then a town guessed by Cloudflare. For the guess, turn on Cloudflare > Rules > Settings > Managed Transforms > "Add visitor location headers".
+- To leave out your own visits, open `shedifykits.com/?count=off` once on each device. `?count=on` undoes it.
 
 ## Where the data lives
 On the server, in a `shedify-data` folder next to the CRM folder (outside the web), created automatically.

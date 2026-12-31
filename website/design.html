@@ -78,7 +78,7 @@
     <div class="acc" data-k="delivery"><button>Delivery &amp; build <span class="val" id="v-delivery"></span></button><div class="acc-body">
       <div id="tiers"></div>
       <div class="sub-label">Where is it going?</div>
-      <div><label class="sr">Your town</label><input id="town" class="inp" placeholder="Your town, e.g. Selkirk"></div>
+      <div><label class="sr">Your town or postal code</label><input id="town" class="inp" placeholder="Town or postal code, e.g. Selkirk or R1A 2B3"></div>
       <p class="note">We deliver to Winnipeg and the towns around it, from Steinbach to the Interlake. Your quote will include delivery to your yard.</p>
     </div></div>
 
@@ -239,10 +239,10 @@
     else if (d.roof) S.roof = d.roof;
     else if (d.step) S.sideWindows = Math.max(0, Math.min(fit().maxSide, S.sideWindows + +d.step));
     else return;
-    Track.designStart(); render();
+    Track.designStart(); Shedify.count('start', { once: true }); render();
   });
   document.querySelector('.panel').addEventListener('change', e => {
-    Track.designStart();
+    Track.designStart(); Shedify.count('start', { once: true });
     if (e.target.dataset.t) S[e.target.dataset.t] = e.target.checked;
     if (e.target.name === 'tier') S.tier = e.target.value;
     if (e.target.id === 'town') S.town = e.target.value.trim();
@@ -252,8 +252,8 @@
   document.getElementById('town').value = S.town || '';
   document.getElementById('view').addEventListener('click', e => { if (!e.target.dataset.v) return; view = e.target.dataset.v; document.querySelectorAll('#view button').forEach(x => x.classList.toggle('on', x === e.target)); render(); });
   const link = () => { const q = new URLSearchParams(); Object.entries(S).forEach(([k, v]) => { if (['style', 'width', 'depth', 'wall', 'trim', 'roof', 'door', 'sideWindows', 'tier', 'town'].includes(k)) q.set(k, v); else if (v === true) q.set(k, 1); }); return location.href.split('?')[0] + '?' + q; };
-  document.getElementById('share').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(link()); toast('Link to this design copied. Send it to family!'); });
-  document.getElementById('save').addEventListener('click', () => { try { const k = 'shedify_saved'; const a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(link()); localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} toast('Design saved on this device.'); });
+  document.getElementById('share').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(link()); Shedify.count('link', { d: design() }); toast('Link to this design copied. Send it to family!'); });
+  document.getElementById('save').addEventListener('click', () => { try { const k = 'shedify_saved'; const a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(link()); localStorage.setItem(k, JSON.stringify(a)); } catch (e) {} Shedify.count('save', { d: design() }); toast('Design saved on this device.'); });
   const design = () => Object.assign({}, S, base && base.style === S.style ? { model: base.name } : {});
   document.getElementById('submit').addEventListener('click', () => openQuote(null, design()));
   document.getElementById('submit2').addEventListener('click', () => openQuote(null, design()));

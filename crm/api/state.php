@@ -34,6 +34,8 @@ function file_inbox(array &$s, array $items): int {
     $lead = ['id' => next_id($s['leads'], 'L'), 'ref' => $it['ref'], 'name' => $it['name'], 'email' => $it['email'], 'phone' => $it['phone'] ?: $it['whatsapp'],
       'whatsapp' => $it['whatsapp'], 'town' => $it['town'], 'km' => 0, 'source' => $it['source'], 'status' => 'new',
       'interest' => $it['interest'] ?: 'General enquiry', 'created' => $it['at'], 'notes' => $it['note'] ? [['at' => $it['at'], 'text' => $it['note']]] : []];
+    if (!empty($it['postal'])) $lead['postal'] = $it['postal'];
+    if (!empty($it['loc'])) $lead['loc'] = $it['loc'];
     if (!empty($it['design'])) $lead['design'] = $it['design'];
     array_unshift($s['leads'], $lead); $new++;
     array_unshift($s['activity'], ['at' => $it['at'], 'text' => "New lead from {$lead['source']}: {$lead['name']} ({$lead['interest']})"]);
