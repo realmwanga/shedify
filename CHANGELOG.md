@@ -2,9 +2,18 @@
 
 Each version that goes live is listed here, newest first. The number is in the `VERSION` file.
 
-## 1.3.1 (December 2026)
+## 1.4.1 (December 2026)
 - New Shedify Kits logo on the website, CRM, browser tab icon, phone home-screen icon and sharing picture. On dark backgrounds it sits on a light panel so the green and brown stay readable.
 - The gambrel barn style is gone from the designer, the ready-made kits (The Red River and The Assiniboine), the Winnipeg page and the CRM's choices. Leads, quotes and orders that already use it still open and price as before. "Double barn doors" is still a door choice.
+
+## 1.4.0 (December 2026)
+- New CRM page, **Website visitors**: how many people visit, how many use the design tool, how many keep a design (download, save, copy the link, send it to their own WhatsApp) and how many send one to us. Pick today, 7 days, 30 days, 12 weeks or 12 months.
+- The same page shows where people came from, which ad campaigns bring requests, which areas to aim ads at, which styles, sizes, colours and extras people choose, and the latest designs.
+- Optional postal code on the quote form. The design tool and the WhatsApp form take a town or a postal code. Leads show the postal code.
+- Google Ads can pass the place an ad was tapped (`loc` in the ad link). It is kept with the visit and the lead.
+- Google and Facebook are also told when a design is downloaded (`design_download` / `DesignDownload`), for retargeting. No personal details are sent with it.
+- Privacy page explains the counting and has a link to opt out. Names, phone numbers and IP addresses are not stored with visits, and counts are deleted after about 13 months.
+- The quote form and the designer keep working when an ad blocker stops the tracking file.
 
 ## 1.3.0 (December 2026)
 - Four shades only: black, natural, light brown and dark brown, for walls and trim. Roofs come in black and brown.

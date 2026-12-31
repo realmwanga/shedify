@@ -365,3 +365,35 @@ table.t tr.click:hover td { background: #FBF8F2; }
 .mr[hidden], .mg[hidden], .mat-empty[hidden] { display: none; }
 .me .seg { border: 0; background: none; padding: 0; box-shadow: none; }
 .mg-h { flex-wrap: wrap; }
+
+/* v4: website visitors */
+#vz { transition: opacity .15s; } #vz.busy { opacity: .55; }
+.vz-kpis { grid-template-columns: repeat(5, 1fr); }
+.vz-half { grid-template-columns: 1fr 1fr; }
+.vz-kpis .src { margin-top: .25rem; }
+#vz-chart { min-height: 300px; } .panel2 > p.src { margin: .9rem 0 0; line-height: 1.55; } #vz-chart svg { display: block; max-width: 100%; touch-action: pan-y; }
+#vz-chart text { font-size: 11px; fill: var(--muted); font-family: inherit; font-variant-numeric: tabular-nums; }
+.vz-key { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 500; color: var(--ink); }
+.vz-key i { width: 14px; height: 3px; border-radius: 2px; } .vz-key i + i, .vz-key i:not(:first-child) { margin-left: .6rem; }
+.vz-d summary { cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--navy); margin-top: .5rem; }
+.vz-t .n { text-align: right; font-variant-numeric: tabular-nums; } .vz-t td:first-child { min-width: 104px; } .vz-t th { letter-spacing: .03em; }
+.vz-t td { padding-top: .55rem; padding-bottom: .55rem; }
+.vz-steps { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .75rem; }
+.vz-steps li > div:first-child { display: flex; justify-content: space-between; font-size: .9rem; }
+.vz-steps b, .vz-bars b { color: var(--navy); font-variant-numeric: tabular-nums; }
+.vz-steps .bar { height: 14px; margin-top: .25rem; } .vz-steps small { color: var(--muted); font-size: .76rem; }
+.vz-steps .bar i, .vz-bars .bar i { background: #4a5fa5; border-radius: 0 4px 4px 0; } .vz-steps .bar, .vz-bars .bar { border-radius: 4px; }
+.vz-bars .r { grid-template-columns: minmax(0, 11.5rem) 1fr 2.6rem; } .vz-bars .r b { text-align: right; }
+.vz-none { font-size: .9rem; margin: 0; }
+.vz-h4, .vz-choices h4 { font-size: .85rem; margin: 1.2rem 0 .5rem; color: var(--navy); } .vz-choices h4 { margin-top: 0; }
+.vz-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; } .vz-choices .r { grid-template-columns: minmax(0, 1.3fr) 1fr 1.6rem; font-size: .8rem; gap: .5rem; }
+.vz-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .9rem; }
+.vz-recent a { display: grid; gap: .15rem; align-content: start; border: 1px solid var(--line); border-radius: 12px; padding: .7rem; text-decoration: none; color: var(--ink); font-size: .82rem; } .vz-recent a:hover { border-color: var(--navy); }
+.vz-recent .pic { height: 110px; background: linear-gradient(180deg, #E6EAEE, #F3F2EF); border-radius: 8px; margin-bottom: .35rem; } .vz-recent .pic .shed-img { width: 100%; height: 100%; object-fit: contain; }
+.vz-recent b { color: var(--navy); } .vz-recent small { color: var(--muted); }
+.vz-foot { max-width: 90ch; line-height: 1.6; }
+#vz-tip { display: none; position: fixed; z-index: 100; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: .5rem .7rem; font-size: .82rem; color: var(--muted); max-width: 260px; }
+#vz-tip b { color: var(--ink); font-size: .95rem; } #vz-tip .h { font-weight: 600; color: var(--ink); } #vz-tip i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: .4rem; vertical-align: middle; }
+@media (max-width: 1300px) { .vz-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .vz-kpis { grid-template-columns: repeat(3, 1fr); } .vz-half { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .vz-kpis { grid-template-columns: repeat(2, 1fr); } .vz-choices { grid-template-columns: 1fr; } table.vz-t { font-size: .82rem; } table.vz-t th { text-transform: none; letter-spacing: 0; } table.vz-t th, table.vz-t td { padding-left: .25rem; padding-right: .25rem; } table.vz-t td:first-child { min-width: 78px; } .view-head .acts .seg { border-radius: 20px; } .vz-bars .r { grid-template-columns: minmax(0, 9.5rem) 1fr 2.2rem; } }

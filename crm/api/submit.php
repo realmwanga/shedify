@@ -27,7 +27,8 @@ if ($kind === 'subscribe') {
   if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please enter a valid email.');
   $item = ['type' => 'lead', 'ref' => $ref, 'at' => $now, 'name' => $name, 'email' => $email,
     'phone' => clean_str($b['phone'] ?? '', 40), 'whatsapp' => preg_replace('/\D/', '', clean_str($b['whatsapp'] ?? '', 20)),
-    'town' => clean_str($b['town'] ?? '', 120), 'source' => clean_str($b['source'] ?? 'Website', 40),
+    'town' => clean_str($b['town'] ?? '', 120), 'postal' => clean_postal($b['postal'] ?? ''), 'source' => clean_str($b['source'] ?? 'Website', 40),
+    'loc' => preg_match('/^\d{1,12}$/', (string) ($b['loc'] ?? '')) ? (string) $b['loc'] : '',
     'interest' => clean_str($b['interest'] ?? '', 120), 'design' => clean_design($b['design'] ?? null),
     'note' => clean_str($b['note'] ?? '', 2000), 'news' => !empty($b['news'])];
 } else fail('Bad request.');
@@ -43,7 +44,7 @@ if ($item['type'] === 'lead' && $item['interest'] !== '') {
   // one alert per request (a WhatsApp follow-up for the same request has no "interest")
   $lines = ["New quote request on shedifykits.com", '', "Name: {$item['name']}", "Shed: {$item['interest']}",
     'Phone: ' . ($item['phone'] ?: '-'), 'WhatsApp: ' . ($item['whatsapp'] ?: '-'), 'Email: ' . ($item['email'] ?: '-'),
-    'Town: ' . ($item['town'] ?: '-'), "How: {$item['source']}", '', $item['note'], '',
+    'Town: ' . ($item['town'] ?: '-'), 'Postal code: ' . ($item['postal'] ?: '-'), "How: {$item['source']}", '', $item['note'], '',
     'Open the CRM to see the design and your price: https://' . ($_SERVER['HTTP_HOST'] ?? 'crm.shedifykits.com') . '/#leads'];
   notify("New quote request: {$item['name']} ({$item['interest']})", implode("\n", $lines));
 }
