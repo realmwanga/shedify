@@ -64,11 +64,13 @@
   JPF.STYLES = {
     gable: { name: 'Classic Gable', short: 'Gable', blurb: 'The all-rounder. Simple to build, sheds snow, fits any yard.' },
     cottage: { name: 'Cottage', short: 'Cottage', blurb: 'A steeper gable roof with cabin character. Add windows and shutters to dress it up.' },
-    barn: { name: 'Gambrel Barn', short: 'Barn', blurb: 'Classic prairie barn roof with loft space overhead.' },
     modern: { name: 'Modern Lean-To', short: 'Modern', blurb: 'Clean single-slope roof. Office, studio or storage.' },
     workshop: { name: 'Workshop', short: 'Workshop', blurb: 'Taller walls with room for a workbench, tools and the mower.' },
     saltbox: { name: 'Saltbox', short: 'Saltbox', blurb: 'Off-centre ridge for a long back slope. Old-farmstead character.' }
   };
+
+  /* No longer offered. Hidden from every list of styles, but older leads and quotes can still look it up. */
+  Object.defineProperty(JPF.STYLES, 'barn', { enumerable: false, value: { name: 'Gambrel Barn', short: 'Barn', blurb: 'Classic prairie barn roof with loft space overhead.' } });
 
   JPF.SIZES = {
     widths: [8],
@@ -89,12 +91,10 @@
     M('homestead', 'The Homestead', 'gable', 8, 12, 'black', 'natural', 'black', 'double', 0, { ramp: true, tags: ['Our pick'], blurb: 'Our longest kit with a heavy-duty ramp. Roll the mower and the snowblower straight in.' }),
     M('birchwood', 'The Birchwood', 'cottage', 8, 8, 'lightbrown', 'natural', 'brown', 'single', 0, { tags: ['Father & Son Weekend'], blurb: 'A steeper cottage roof in our smallest size. Add windows and shutters to dress it up.' }),
     M('lakeside', 'The Lakeside', 'cottage', 8, 12, 'natural', 'black', 'black', 'double', 0, { blurb: 'Cabin-at-the-lake looks for the yard or the cottage lot.' }),
-    M('redriver', 'The Red River', 'barn', 8, 10, 'lightbrown', 'black', 'black', 'barn', 0, { loft: true, tags: ['Our pick'], blurb: 'The classic prairie barn roof, with a storage loft up top.' }),
-    M('assiniboine', 'The Assiniboine', 'barn', 8, 12, 'darkbrown', 'natural', 'brown', 'barn', 0, { loft: true, ramp: true, blurb: 'Our longest barn, with loft and ramp. The most storage we make.' }),
     M('kildonan', 'The Kildonan', 'modern', 8, 10, 'black', 'natural', 'black', 'single', 0, { blurb: 'Clean single-slope design that looks sharp beside a newer home.' }),
     M('crescent', 'The Crescent Studio', 'modern', 8, 12, 'natural', 'black', 'blackmetal', 'double', 0, { floorUpgrade: true, blurb: 'Backyard workspace or gear room, with a stiffer floor and a metal roof. Add windows for light.' }),
     M('tradesman', 'The Tradesman', 'workshop', 8, 12, 'lightbrown', 'darkbrown', 'brown', 'double', 0, { workbench: true, blurb: 'Taller walls and a built-in workbench. A proper place for the tools.' }),
-    M('harvest', 'The Harvest', 'saltbox', 8, 10, 'natural', 'lightbrown', 'lightbrown', 'double', 0, { blurb: 'Old-farmstead saltbox with a long side slope.' })
+    M('harvest', 'The Harvest', 'saltbox', 8, 10, 'natural', 'lightbrown', 'lightbrown', 'double', 0, { tags: ['Our pick'], blurb: 'Old-farmstead saltbox with a long side slope.' })
   ];
   JPF.MODELS.forEach(m => { m.tier = 'delivered'; m.tags = m.tags || []; m.sqft = m.width * m.depth; });
 

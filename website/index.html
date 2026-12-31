@@ -101,7 +101,7 @@
   sw.innerHTML = walls.map(w => `<button style="background:${JPF.colorHex('walls', w)}" title="${JPF.colorName('walls', w)}" aria-label="${JPF.colorName('walls', w)}" data-w="${w}" class="${w === heroCfg.wall ? 'on' : ''}"></button>`).join('');
   sw.addEventListener('click', e => { const w = e.target.dataset.w; if (!w) return; heroCfg.wall = w; heroCfg.trim = trimFor(w); sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.w === w)); if (viewer) viewer.set(heroCfg); else document.getElementById('hero-shed').innerHTML = JPF.drawShed(heroCfg); open(); });
   open();
-  const arts = [{ style: 'gable', wall: 'darkbrown', trim: 'natural', roof: 'black', door: 'double' }, { style: 'barn', wall: 'natural', trim: 'darkbrown', roof: 'brown', door: 'barn' }, { style: 'modern', wall: 'lightbrown', trim: 'natural', roof: 'black', door: 'single' }];
+  const arts = [{ style: 'gable', wall: 'darkbrown', trim: 'natural', roof: 'black', door: 'double' }, { style: 'saltbox', wall: 'natural', trim: 'darkbrown', roof: 'brown', door: 'double' }, { style: 'modern', wall: 'lightbrown', trim: 'natural', roof: 'black', door: 'single' }];
   document.getElementById('art-sheds').innerHTML = arts.map((c, i) => `<div class="as as${i}">${JPF.drawShed(Object.assign({ width: 8, depth: 10, sideWindows: 0, scene: 'none', img: { w: 480, h: 360, az: [0.75, 0.55, 0.35][i] } }, c))}</div>`).join('');
 </script>
 </body>
