@@ -19,6 +19,8 @@ $CONFIG = [
 if (is_file(__DIR__ . '/config.local.php')) { $CONFIG = array_merge($CONFIG, (array) require __DIR__ . '/config.local.php'); }
 if (getenv('SHEDIFY_DEV')) { $CONFIG['origins'][] = '*dev*'; }
 
+require __DIR__ . '/_places.php';
+
 const GUARD = "<?php http_response_code(404); exit; ?>\n";
 
 function data_dir(): string {
@@ -88,11 +90,16 @@ function rate_limit(string $bucket, int $max, int $window): void {
   if ($blocked) fail('Too many tries. Please wait a few minutes and try again.', 429);
 }
 
-function cors_public(): void {
+/* Did our own website send this request? */
+function origin_ok(): bool {
   global $CONFIG;
   $o = $_SERVER['HTTP_ORIGIN'] ?? '';
   $dev = in_array('*dev*', $CONFIG['origins'], true) && preg_match('#^http://(localhost|127\.0\.0\.1)(:\d+)?$#', $o);
-  if ($o && (in_array($o, $CONFIG['origins'], true) || $dev)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
+  return $o && (in_array($o, $CONFIG['origins'], true) || $dev);
+}
+function cors_public(): void {
+  $o = $_SERVER['HTTP_ORIGIN'] ?? '';
+  if (origin_ok()) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
   header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
   header('Access-Control-Allow-Headers: Content-Type');
   if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
@@ -137,6 +144,21 @@ function clean_design($d): ?array {
   if (empty($o['style']) || empty($o['width']) || empty($o['depth'])) return null;
   return $o;
 }
+
+/* "R3C 1A5" from whatever was typed; blank if it isn't a Canadian postal code. */
+function clean_postal($v): string {
+  $s = strtoupper(preg_replace('/[^a-z0-9]/i', '', clean_str($v, 20)) ?? '');
+  if (!preg_match('/^([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z])(\d[ABCEGHJ-NPRSTV-Z]\d)?$/', $s, $m)) return '';
+  return trim($m[1] . ' ' . ($m[2] ?? ''));
+}
+
+/* ---------- website visits (pulse.php writes them, metrics.php adds them up) ---------- */
+/* view = a page opened, time = seconds spent, kit = looked at a ready-made kit, start = began designing,
+   picture / wa_self / save / link = kept a design, quote / wa_us = sent to Shedify,
+   call / email / wa_chat = tapped a contact link, news = newsletter sign-up */
+const VISIT_EVENTS = ['view', 'time', 'kit', 'start', 'picture', 'wa_self', 'save', 'link', 'quote', 'wa_us', 'call', 'email', 'wa_chat', 'news'];
+function visits_tz(): DateTimeZone { return new DateTimeZone('America/Winnipeg'); }
+function visits_dir(): string { $d = data_dir() . '/visits'; if (!is_dir($d)) @mkdir($d, 0700); return $d; }
 
 /* ---------- email alert to Pete ---------- */
 function notify(string $subject, string $body): void {

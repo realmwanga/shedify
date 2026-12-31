@@ -65,6 +65,7 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
   window.downloadDesign = d => {
     if (!(window.JPF3D && JPF3D.supported)) { toast('Your browser can\'t make a picture, but the link has every detail.'); return; }
     const a = document.createElement('a'); a.href = JPF3D.image(pick(d), { w: 1400, h: 1050, az: 0.62, el: 0.24 }); a.download = 'my-shedify-shed.png'; document.body.appendChild(a); a.click(); a.remove();
+    Shedify.count('picture', { d: pick(d) }); Track.designDownload();
   };
   const summaryHTML = d => `<div class="sum-box"><div class="sum-art">${JPF.drawShed(Object.assign({ scene: 'none', img: { w: 360, h: 270 } }, pick(d)))}</div><div><b>${esc(designTitle(d))}</b><dl>${JPF.describe(d).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>`;
   const bizWA = () => String(Shedify.contact().whatsapp || '').replace(/\D/g, '');
@@ -85,7 +86,7 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
       <form id="wa-form" class="form-grid">
         <div><label>Your name</label><input name="name" required placeholder="First and last name"></div>
         <div><label>Your WhatsApp number</label><input name="wa" required inputmode="tel" placeholder="(204) 555-1234"></div>
-        <div class="full"><label>Town / delivery address</label><input name="town" value="${esc(d.town || '')}" placeholder="e.g. Selkirk, MB"></div>
+        <div class="full"><label>Town or postal code</label><input name="town" value="${esc(d.town || '')}" placeholder="e.g. Selkirk or R1A 2B3"></div>
         <div class="full wa-btns">
           <button class="btn btn-wa" data-to="us">${ICON('phone', 18)} Send to Shedify</button>
           <button class="btn btn-ghost" data-to="me">Send to myself</button>
@@ -102,8 +103,9 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
       if (num.length < 11) { toast('Please enter your full WhatsApp number, with area code.'); return; }
       d.town = v.town || d.town;
       const note = b.dataset.to === 'us' ? 'Sent their design to Shedify on WhatsApp.' : 'Sent their design to themselves on WhatsApp.';
-      if (!lead) { lead = { ref: Shedify.ref(), sent: {} }; Shedify.lead({ ref: lead.ref, name: v.name, phone: v.wa, whatsapp: num, town: d.town || '', source: Track.source() || 'WhatsApp', interest: designTitle(d), design: d, note: [note, Track.summary()].filter(Boolean).join('\n') }).then(() => { if (b.dataset.to === 'us') Track.lead(lead.ref, 'WhatsApp'); }).catch(() => {}); }
+      if (!lead) { lead = { ref: Shedify.ref(), sent: {} }; Shedify.lead({ ref: lead.ref, name: v.name, phone: v.wa, whatsapp: num, town: d.town || '', loc: Track.visit().loc, source: Track.source() || 'WhatsApp', interest: designTitle(d), design: d, note: [note, Track.summary()].filter(Boolean).join('\n') }).then(() => { if (b.dataset.to === 'us') Track.lead(lead.ref, 'WhatsApp'); }).catch(() => {}); }
       else if (!lead.sent[b.dataset.to]) Shedify.lead({ ref: lead.ref, name: v.name, whatsapp: num, note }).then(() => { if (b.dataset.to === 'us') Track.lead(lead.ref, 'WhatsApp'); }).catch(() => {});
+      if (!lead.sent[b.dataset.to]) Shedify.count(b.dataset.to === 'us' ? 'wa_us' : 'wa_self', { d });
       lead.sent[b.dataset.to] = 1;
       window.open(`https://wa.me/${b.dataset.to === 'us' ? bizWA() : num}?text=${encodeURIComponent(waText(Object.assign({}, d, { town: d.town }), b.dataset.to))}`, '_blank');
       b.innerHTML = `${ICON('check', 18)} ${b.dataset.to === 'us' ? 'Sent to Shedify' : 'Sent to you'}`; b.classList.add('done');
@@ -115,7 +117,8 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
       <form id="${id}" class="form-grid qform" style="margin-top:1rem" novalidate>
         <div><label for="${id}-name">Your name <span class="req">*</span></label><input id="${id}-name" name="name" required autocomplete="name" placeholder="First and last name"></div>
         <div><label for="${id}-phone">Phone <span class="req">*</span></label><input id="${id}-phone" name="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="(204) 555-1234"></div>
-        <div class="full"><label for="${id}-email">Email <span class="opt-l">optional</span></label><input id="${id}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div><label for="${id}-email">Email <span class="opt-l">optional</span></label><input id="${id}-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div><label for="${id}-postal">Postal code <span class="opt-l">optional</span></label><input id="${id}-postal" name="postal" autocomplete="postal-code" autocapitalize="characters" maxlength="10" placeholder="R3C 1A5"></div>
         <div class="full"><label for="${id}-interest">${d ? 'Anything else? <span class="opt-l">optional</span>' : 'What are you looking for?'}</label><textarea id="${id}-interest" name="interest" rows="2" placeholder="${d ? 'Anything we should know?' : 'e.g. 8×12 shed for the mower and tools, delivered to Selkirk'}"></textarea></div>
         ${opts.spring ? '<input type="hidden" name="spring" value="1">' : ''}
         <input name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -138,12 +141,12 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
       const id = form._ref = form._ref || Shedify.ref();
       try {
         const note = [v.spring ? 'Wants a spring 2027 slot.' : '', v.interest ? 'Looking for: ' + v.interest.trim() : '', Track.summary() ? `${Track.summary()} · sent from: ${o.source}` : ''].filter(Boolean).join('\n');
-        await Shedify.lead({ ref: id, name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), whatsapp: waNum(v.phone), town: d && d.town || '', source: Track.source() || o.source, interest: d ? designTitle(d) : (v.interest.trim().slice(0, 120) || 'General enquiry'), design: d, note, news: false, hp: v.hp || '' });
+        await Shedify.lead({ ref: id, name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), whatsapp: waNum(v.phone), town: d && d.town || '', postal: v.postal.trim(), loc: Track.visit().loc, source: Track.source() || o.source, interest: d ? designTitle(d) : (v.interest.trim().slice(0, 120) || 'General enquiry'), design: d, note, news: false, hp: v.hp || '' });
       } catch (er) {
         btn.disabled = false; btn.textContent = 'Send my request';
         err.innerHTML = `Sorry, that didn't go through. Please try again, or call <a href="tel:${esc(telNum())}">${esc(Shedify.contact().phone)}</a>.`; err.hidden = false; return;
       }
-      if (!v.hp) Track.lead(id, o.source);
+      if (!v.hp) { Track.lead(id, o.source); Shedify.count('quote', { d, postal: v.postal }); }
       o.done(`<div style="padding:3rem 1.6rem;text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--sand);color:var(--navy);display:grid;place-items:center;margin:0 auto 1rem">${ICON('check', 30)}</div><h2>Thanks, ${esc(v.name.trim().split(' ')[0])}!</h2><p class="muted">Your request is in${v.spring ? ' and your spring 2027 slot is pencilled in' : ''}. We'll be in touch within one business day with your delivered price.</p>
         <div class="next-steps">${page === 'design' ? '<button class="btn btn-navy" onclick="closeModal()">Keep designing</button>' : '<a class="btn btn-navy" href="design.html">Design a shed</a>'}<a class="btn btn-ghost" href="${page === 'home' ? 'family.html' : 'index.html'}">${page === 'home' ? 'See how the build works' : 'Back to home'}</a></div></div>`);
     });
@@ -169,6 +172,7 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
   /* Product detail modal */
   window.openProduct = function (id) {
     const m = JPF.MODELS.find(x => x.id === id); if (!m) return;
+    Shedify.count('kit', { kit: m.name });
     const st = JPF.STYLES[m.style];
     const days = 'One weekend (2 people)';
     const win = JPF.measure(m).windows;
@@ -224,9 +228,10 @@ ${page === 'design' ? '' : `<a class="call-float" data-contact="phone-href" href
   };
   { const f = document.getElementById('page-quote-slot'); if (f) { const card = f.closest('.quote-card'); f.outerHTML = quoteFields(null, {}, 'page-quote'); bindQuote(document.getElementById('page-quote'), { d: null, source: 'Winnipeg page', done: html => { card.innerHTML = html; card.scrollIntoView({ block: 'start' }); } }); } }
   fillContact(); Shedify.ready.then(fillContact);
+  if (Shedify.countChange) toast(Shedify.countChange === 'off' ? 'Done. Visits from this browser are no longer counted.' : 'Visits from this browser are counted again.');
   // newsletter forms
   document.querySelectorAll('[data-newsletter]').forEach(fm => fm.addEventListener('submit', e => {
     e.preventDefault(); const email = fm.querySelector('input[type=email]').value;
-    Shedify.subscribe(email, 'Website footer').then(() => { fm.reset(); toast('You\'re in! First tips email arrives the first Tuesday of the month.'); }).catch(() => toast('Sorry, that didn\'t go through. Please try again in a minute.'));
+    Shedify.subscribe(email, 'Website footer').then(() => { Shedify.count('news'); fm.reset(); toast('You\'re in! First tips email arrives the first Tuesday of the month.'); }).catch(() => toast('Sorry, that didn\'t go through. Please try again in a minute.'));
   }));
 })();
